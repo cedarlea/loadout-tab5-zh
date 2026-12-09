@@ -141,13 +141,35 @@ static void wifi_remote_sta_start_handler(void* arg, esp_event_base_t base, int3
     esp_wifi_connect();
 }
 
+static void wifi_remote_sta_connected_handler(void* arg, esp_event_base_t base, int32_t event_id, void* data)
+{
+    auto* netif = static_cast<esp_netif_t*>(arg);
+    if (!netif) return;
+    auto driver = static_cast<wifi_netif_driver_t>(esp_netif_get_io_driver(netif));
+    if (!esp_wifi_is_if_ready_when_started(driver)) {
+        esp_err_t ret = esp_wifi_register_if_rxcb(driver, esp_netif_receive, netif);
+        if (ret != ESP_OK) {
+            ESP_LOGE(TAG, "STA esp_wifi_register_if_rxcb failed: %s", esp_err_to_name(ret));
+            return;
+        }
+    }
+    ESP_LOGI(TAG, "STA associated, bringing netif link up (DHCP)");
+    esp_netif_action_connected(netif, base, event_id, data);
+}
+
 static void wifi_remote_sta_event_handler(void* arg, esp_event_base_t base, int32_t id, void* data)
 {
+    auto* netif = static_cast<esp_netif_t*>(arg);
     if (base == WIFI_EVENT && id == WIFI_EVENT_STA_DISCONNECTED) {
+        auto* ev = static_cast<wifi_event_sta_disconnected_t*>(data);
+        ESP_LOGW(TAG, "STA disconnected (reason=%d), retrying...", ev ? ev->reason : -1);
         s_sta_connected = false;
         s_sta_ip[0]     = 0;
+        if (netif) esp_netif_action_disconnected(netif, base, id, data);
         esp_wifi_connect();  // reintento
     } else if (base == IP_EVENT && id == IP_EVENT_STA_GOT_IP) {
+        esp_wifi_internal_set_sta_ip();
+        if (netif) esp_netif_action_got_ip(netif, base, id, data);
         auto* ev = static_cast<ip_event_got_ip_t*>(data);
         snprintf(s_sta_ip, sizeof(s_sta_ip), IPSTR, IP2STR(&ev->ip_info.ip));
         s_sta_connected = true;
@@ -155,7 +177,7 @@ static void wifi_remote_sta_event_handler(void* arg, esp_event_base_t base, int3
         // NTP: poner la hora automaticamente (una vez). El cb pone el RTC.
         if (!s_ntp_started) {
             s_ntp_started = true;
-            esp_sntp_config_t c = ESP_NETIF_SNTP_DEFAULT_CONFIG("pool.ntp.org");
+            esp_sntp_config_t c = ESP_NETIF_SNTP_DEFAULT_CONFIG("ntp.aliyun.com");
             c.sync_cb = ntp_sync_cb;
             esp_netif_sntp_init(&c);
         }
@@ -169,8 +191,9 @@ static esp_netif_t* create_wifi_remote_sta_netif()
     assert(netif);
     ESP_ERROR_CHECK(esp_netif_attach_wifi_station(netif));
     ESP_ERROR_CHECK(esp_event_handler_register(WIFI_EVENT, WIFI_EVENT_STA_START, wifi_remote_sta_start_handler, netif));
-    ESP_ERROR_CHECK(esp_event_handler_register(WIFI_EVENT, WIFI_EVENT_STA_DISCONNECTED, wifi_remote_sta_event_handler, nullptr));
-    ESP_ERROR_CHECK(esp_event_handler_register(IP_EVENT, IP_EVENT_STA_GOT_IP, wifi_remote_sta_event_handler, nullptr));
+    ESP_ERROR_CHECK(esp_event_handler_register(WIFI_EVENT, WIFI_EVENT_STA_CONNECTED, wifi_remote_sta_connected_handler, netif));
+    ESP_ERROR_CHECK(esp_event_handler_register(WIFI_EVENT, WIFI_EVENT_STA_DISCONNECTED, wifi_remote_sta_event_handler, netif));
+    ESP_ERROR_CHECK(esp_event_handler_register(IP_EVENT, IP_EVENT_STA_GOT_IP, wifi_remote_sta_event_handler, netif));
     return netif;
 }
 
@@ -352,7 +375,7 @@ esp_err_t wifi_set_handler(httpd_req_t* req)
     }
     bool changed = false;
     if (httpd_query_key_value(q, "pass", val, sizeof(val)) == ESP_OK && val[0]) {
-        if (strlen(val) < 8) { httpd_resp_sendstr(req, "AP password too short"); return ESP_OK; }
+        if (strlen(val) < 8) { httpd_resp_sendstr(req, "热点密码太短 (至少 8 个字符)"); return ESP_OK; }
         GetHAL()->setSettingStr("wifi_pass", val); changed = true;
     }
     if (httpd_query_key_value(q, "sta_ssid", val, sizeof(val)) == ESP_OK && val[0]) {

@@ -2,7 +2,15 @@
 
 本仓库是 [0day1day/loadout-tab5](https://github.com/0day1day/loadout-tab5)（基于 v1.0.0 之后的提交 `2b10182`）的**简体中文汉化 Fork**，基于原项目 MIT 协议发布。LOADOUT 是 M5Stack Tab5（ESP32-P4）的多固件启动器与硬件工具箱：从 microSD 列出 `.bin` 一键刷入启动、通过 GitHub Releases OTA 自更新、A/B 槽位回滚防砖，并提供相机、IMU、GPIO、I2C、UART、电源、音乐、文件管理、AI 问答等工具。
 
-> 原作者：idiotsandwich.club（0day1day）；原项目又基于 M5Stack 官方 M5Tab5-UserDemo。本 Fork 仅做汉化，功能与原版一致。中文版维护：[cedarlea](https://github.com/cedarlea)，汉化工具链见 [m5stack-tab5-zh-pack](https://github.com/cedarlea/m5stack-tab5-zh-pack)。
+> 原作者：idiotsandwich.club（0day1day）；原项目又基于 M5Stack 官方 M5Tab5-UserDemo。本 Fork 在完整简体中文汉化的基础上，同步修复了实机验收中发现的 3 个上游 Bug（Wi-Fi STA DHCP、RX-8130 时钟与 UI 卡顿）。中文版维护：[cedarlea](https://github.com/cedarlea)，汉化工具链见 [m5stack-tab5-zh-pack](https://github.com/cedarlea/m5stack-tab5-zh-pack)。
+
+## 实机验收与上游 Bug 修复（v1.0.0-zh2）
+
+在真机 M5Stack Tab5（ESP32-P4 rev v1.3）上实测通过，并修复了上游 `2b10182` 中的 3 个问题：
+
+1. **家庭 Wi-Fi 无法获取 IP（永卡“连接中...”）**：补齐 `hal_wifi.cpp` 缺失的 `WIFI_EVENT_STA_CONNECTED` 回调（注册 `esp_wifi_register_if_rxcb` 并调用 `esp_netif_action_connected` 启动 DHCP），同时补齐断开/拿 IP 通知，SNTP 改用 `ntp.aliyun.com`；实机 4.5 秒完成连网拿 IP，2.8 秒完成 NTP 自动校时。
+2. **出厂 RTC 显示异常年份 `2124-01-04`**：修正 `rx8130.cpp` 月份寄存器 0/1 偏移并清零 `VLF` 标志，`seed_rtc_if_needed()` 增加年份上限 `<= 2099` 拦截脏值。
+3. **界面卡顿与内部 I2C NACK 刷屏**：将 `app_main` 循环由 1000 Hz 降为 60 Hz（`16 ms`）释放 LVGL 锁竞争；移除每帧重刷状态栏与 25 Hz 全宽扫描线 90° 软件旋转；RTC/INA226 改为 1 Hz 采样且文本变更时才刷新（含设置/OTA 窗口）；缩短弹窗动画时长（0.18s / 0.15s）；外置键盘探测改为 `i2c_master_probe` 仅扫描 `ext_bus`（不再冲突触控屏所在内部 I2C 总线，NACK 报错降为 0）。
 
 ## 汉化范围
 
@@ -43,12 +51,12 @@ idf.py build
 
 | 文件 | 用途 |
 | --- | --- |
-| `loadout-tab5-zh-v1.0.0-zh1-factory.bin` | 完整镜像（bootloader + 分区表 + App），从 `0x0` 整片刷入 |
-| `loadout-tab5-zh-v1.0.0-zh1.bin` | 纯 App 镜像（偏移 `0x20000`），用于已装 LOADOUT 的设备 OTA/槽位更新 |
+| `loadout-tab5-zh-v1.0.0-zh2-factory.bin` | 完整镜像（bootloader + 分区表 + App），从 `0x0` 整片刷入 |
+| `loadout-tab5-zh-v1.0.0-zh2.bin` | 纯 App 镜像（偏移 `0x20000`），用于已装 LOADOUT 的设备 OTA/槽位更新 |
 | `SHA256SUMS.txt` | 校验值 |
 
 ```bash
-esptool --chip esp32p4 write_flash 0x0 loadout-tab5-zh-v1.0.0-zh1-factory.bin
+esptool --chip esp32p4 write-flash 0x0 loadout-tab5-zh-v1.0.0-zh2-factory.bin
 ```
 
 注意：整片刷入会覆盖原来的 LOADOUT 与 NVS 设置。OTA 自更新默认未配置（`ota_url` 为空）；如果把 `ota_url` 指回原作者仓库，OTA 会更新成英文原版。

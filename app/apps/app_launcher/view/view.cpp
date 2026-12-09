@@ -1161,9 +1161,14 @@ public:
     {
         if (_state != Opened || !_wifiStat) return;
         bool conn = GetHAL()->wifiStaConnected();
-        _wifiStat->setText(std::string(conn ? LV_SYMBOL_WIFI "  " : LV_SYMBOL_CLOSE "  ")
-                           + GetHAL()->wifiStaInfo());
-        _wifiStat->setTextColor(lv_color_hex(conn ? COL_ACCENT : 0xff8a80));
+        std::string txt = std::string(conn ? LV_SYMBOL_WIFI "  " : LV_SYMBOL_CLOSE "  ")
+                          + GetHAL()->wifiStaInfo();
+        if (txt != _lastWifiTxt || conn != _lastWifiConn) {
+            _lastWifiTxt = txt;
+            _lastWifiConn = conn;
+            _wifiStat->setText(txt);
+            _wifiStat->setTextColor(lv_color_hex(conn ? COL_ACCENT : 0xff8a80));
+        }
     }
     void onClose() override
     {
@@ -1239,6 +1244,8 @@ private:
     lv_obj_t* _rtcTa = nullptr;
     lv_obj_t* _pinTa = nullptr;
     lv_group_t* _grp = nullptr;
+    std::string _lastWifiTxt;
+    bool _lastWifiConn = false;
 };
 
 /* ----------------------------- ventana OTA -------------------------------- */
@@ -1278,8 +1285,13 @@ public:
         if (_state != Opened) return;
         if (_net) {
             bool c = GetHAL()->wifiStaConnected();
-            _net->setText(std::string(c ? LV_SYMBOL_WIFI "  " : LV_SYMBOL_CLOSE "  ") + GetHAL()->wifiStaInfo());
-            _net->setTextColor(lv_color_hex(c ? 0x38ef7d : 0xff8a80));
+            std::string netTxt = std::string(c ? LV_SYMBOL_WIFI "  " : LV_SYMBOL_CLOSE "  ") + GetHAL()->wifiStaInfo();
+            if (netTxt != _lastNetTxt || c != _lastNetConn) {
+                _lastNetTxt = netTxt;
+                _lastNetConn = c;
+                _net->setText(netTxt);
+                _net->setTextColor(lv_color_hex(c ? 0x38ef7d : 0xff8a80));
+            }
         }
         int st = GetHAL()->otaState();
         std::string latest = GetHAL()->otaLatestVersion();
@@ -1299,8 +1311,12 @@ public:
             case 4: txt = msg.empty() ? "错误" : msg; break;
             default: txt = "点击[检查]查找更新"; break;
         }
-        if (_info) _info->setText(txt.c_str());
-        if (_updateBtn) {
+        if (_info && txt != _lastInfoTxt) {
+            _lastInfoTxt = txt;
+            _info->setText(txt.c_str());
+        }
+        if (_updateBtn && showUpdate != _lastShowUpdate) {
+            _lastShowUpdate = showUpdate;
             if (showUpdate) lv_obj_clear_flag(_updateBtn, LV_OBJ_FLAG_HIDDEN);
             else            lv_obj_add_flag(_updateBtn, LV_OBJ_FLAG_HIDDEN);
         }
@@ -1325,6 +1341,10 @@ private:
     std::unique_ptr<Label> _cur, _net, _info, _cl, _ul;
     std::unique_ptr<Container> _check, _update;
     lv_obj_t* _updateBtn = nullptr;
+    std::string _lastNetTxt;
+    std::string _lastInfoTxt;
+    bool _lastNetConn = false;
+    bool _lastShowUpdate = false;
 };
 
 /* ---------------------------- ventana Chat IA ----------------------------- */
@@ -1835,7 +1855,9 @@ static void seed_rtc_if_needed()
 {
     struct tm t = {};
     GetHAL()->getRtcTime(&t);
-    if (t.tm_year + 1900 >= 2024) return;
+    int curY = t.tm_year + 1900;
+    if (curY >= 2024 && curY <= 2099 && t.tm_mon >= 0 && t.tm_mon <= 11 &&
+        t.tm_mday >= 1 && t.tm_mday <= 31) return;
 
     static const char* months = "JanFebMarAprMayJunJulAugSepOctNovDec";
     char mstr[4] = {0};
@@ -2268,16 +2290,8 @@ void LauncherView::update()
         if (_home_group && GetHAL()->lvKeyboard) lv_indev_set_group(GetHAL()->lvKeyboard, _home_group);
     }
 
-    // Fondo: linea de escaneo CALMADA (independiente del framerate, ~14s por barrido).
-    if (_scan && !_window) {
-        uint32_t now = GetHAL()->millis();
-        if (now - _scan_t >= 40) {
-            _scan_t = now;
-            _scan_y += 2;
-            if (_scan_y > 720) _scan_y = -40;
-            lv_obj_set_y(_scan, _scan_y);
-        }
-    }
+    // Keep static cyber grid (_bg) for crisp visuals with zero idle SW-rotate overhead;
+    // avoid moving a 1280px alpha scanline every 40ms across the 90°-rotated framebuffer.
 
     // Aviso de teclado (conexion / desconexion) + indicador permanente.
     bool kb = GetHAL()->isKeyboardConnected();
@@ -2299,40 +2313,56 @@ void LauncherView::update()
         lv_obj_add_flag(_kb_banner, LV_OBJ_FLAG_HIDDEN);
         _kb_banner_until = 0;
     }
-    // Indicador de teclado: solo el icono (color segun conexion, gestionado arriba).
-    if (s_kb) lv_label_set_text(s_kb, LV_SYMBOL_KEYBOARD);
 
-    static int tick = 0;
-    if (++tick % 15 == 0) {
+    uint32_t nowMs = GetHAL()->millis();
+    if (_stat_t == 0 || (nowMs - _stat_t >= 1000)) {
+        _stat_t = nowMs ? nowMs : 1;
         char buf[40];
-        // Hora RTC
+        // Hora RTC (only invalidate labels when displayed text actually changes)
         struct tm t = {};
         GetHAL()->getRtcTime(&t);
-        if (s_time) { snprintf(buf, sizeof(buf), "%02d:%02d", t.tm_hour, t.tm_min); lv_label_set_text(s_time, buf); }
-        if (s_bigclock) { snprintf(buf, sizeof(buf), "%02d:%02d", t.tm_hour, t.tm_min); lv_label_set_text(s_bigclock, buf); }
+        snprintf(buf, sizeof(buf), "%02d:%02d", t.tm_hour, t.tm_min);
+        if (_last_time_str != buf) {
+            _last_time_str = buf;
+            if (s_time) lv_label_set_text(s_time, buf);
+            if (s_bigclock) lv_label_set_text(s_bigclock, buf);
+        }
         if (s_bigdate) {
             static const char* wd[7] = {"周日","周一","周二","周三","周四","周五","周六"};
             // Calcular el dia de la semana desde la fecha (Sakamoto), NO confiar
             // en tm_wday del RTC: los formularios no lo rellenan y salia SUN fijo.
             static const int sk[] = {0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4};
             int Y = t.tm_year + 1900, Mo = t.tm_mon + 1, D = t.tm_mday;
+            if (Mo < 1 || Mo > 12) Mo = 1;
             int yy = (Mo < 3) ? Y - 1 : Y;
             int w = (yy + yy/4 - yy/100 + yy/400 + sk[Mo - 1] + D) % 7;
             if (w < 0 || w > 6) w = 0;
             snprintf(buf, sizeof(buf), "%s  %04d-%02d-%02d", wd[w], Y, Mo, D);
-            lv_label_set_text(s_bigdate, buf);
+            if (_last_date_str != buf) {
+                _last_date_str = buf;
+                lv_label_set_text(s_bigdate, buf);
+            }
         }
         // Power + bateria
         GetHAL()->updatePowerMonitorData();
         float v = GetHAL()->powerMonitorData.busVoltage;
         float a = GetHAL()->powerMonitorData.shuntCurrent;
-        if (s_pow) { snprintf(buf, sizeof(buf), LV_SYMBOL_CHARGE " %.2fV %.2fA", v, a); lv_label_set_text(s_pow, buf); }
+        if (s_pow) {
+            snprintf(buf, sizeof(buf), LV_SYMBOL_CHARGE " %.2fV %.2fA", v, a);
+            if (_last_pow_str != buf) {
+                _last_pow_str = buf;
+                lv_label_set_text(s_pow, buf);
+            }
+        }
         if (s_batt) {
             int pct = (int)((v - 6.0f) / 2.4f * 100.0f);
             if (pct < 0) { pct = 0; }
             if (pct > 100) { pct = 100; }
             snprintf(buf, sizeof(buf), LV_SYMBOL_BATTERY_FULL " %d%%", pct);
-            lv_label_set_text(s_batt, buf);
+            if (_last_batt_str != buf) {
+                _last_batt_str = buf;
+                lv_label_set_text(s_batt, buf);
+            }
         }
     }
 
@@ -2366,6 +2396,8 @@ void LauncherView::update()
         _focusables.clear(); _nav.clear();
         _kb_banner = nullptr; _grid = nullptr; _bg = nullptr; _scan = nullptr;
         s_kb = s_time = s_batt = s_pow = s_bigclock = s_bigdate = nullptr;
+        _stat_t = 0;
+        _last_time_str.clear(); _last_date_str.clear(); _last_pow_str.clear(); _last_batt_str.clear();
         lv_obj_clean(lv_screen_active());  // borra todos los hijos (chrome + grid)
         buildHome();                       // reconstruye con el tema actual
         return;

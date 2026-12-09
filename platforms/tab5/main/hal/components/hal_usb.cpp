@@ -419,18 +419,19 @@ static void tab5_keypad_task(void* arg)
 {
     bsp_ext_i2c_init();
     i2c_master_bus_handle_t ext_bus = bsp_ext_i2c_get_handle();
-    i2c_master_bus_handle_t int_bus = bsp_i2c_get_handle();
     struct Cand { i2c_master_bus_handle_t bus; uint8_t addr; };
-    Cand cands[] = {{ext_bus, KB_SMART_ADDR}, {ext_bus, KB_TCA_ADDR},
-                    {int_bus, KB_SMART_ADDR}, {int_bus, KB_TCA_ADDR}};
+    // Only probe Ext.Port1 (Tab5 keyboard bus): probing internal I2C collides with
+    // ST7123 touch, RX-8130 RTC, and INA226 and causes NACK stalls every second.
+    Cand cands[] = {{ext_bus, KB_SMART_ADDR}, {ext_bus, KB_TCA_ADDR}};
     bool connected = false;
     int  fails     = 0;
 
     while (1) {
         if (!connected) {
-            // Deteccion por LECTURA real (no por probe): añade el dispositivo y prueba
-            // a leer EVENT_NUM. Si hace ACK, esta ahi de verdad.
             for (auto& c : cands) {
+                if (!c.bus || i2c_master_probe(c.bus, c.addr, 20) != ESP_OK) {
+                    continue;
+                }
                 if (s_smart_dev) { i2c_master_bus_rm_device(s_smart_dev); s_smart_dev = nullptr; }
                 i2c_device_config_t cfg = {};
                 cfg.dev_addr_length = I2C_ADDR_BIT_LEN_7;
@@ -445,8 +446,7 @@ static void tab5_keypad_task(void* arg)
                     smart_write(0x10, 2);          // modo STRING -> ASCII
                     connected = true; fails = 0;
                     kb_set_connected(true, c.addr);
-                    ESP_LOGI(TAG, "Teclado detectado @0x%02X (bus %s)",
-                             c.addr, c.bus == ext_bus ? "ext" : "int");
+                    ESP_LOGI(TAG, "Teclado detectado @0x%02X (bus ext)", c.addr);
                     break;
                 }
                 i2c_master_bus_rm_device(s_smart_dev);
@@ -454,7 +454,7 @@ static void tab5_keypad_task(void* arg)
             }
             if (!connected) {
                 kb_set_connected(false, 0);
-                vTaskDelay(pdMS_TO_TICKS(1000));  // sin teclado: reintento lento
+                vTaskDelay(pdMS_TO_TICKS(2500));  // sin teclado: reintento lento y silencioso
                 continue;
             }
         }

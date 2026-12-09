@@ -73,14 +73,14 @@ void Window::init(lv_obj_t* parent)
         _close_btn->moveForeground();
     }
 
-    _anim_x.springOptions().visualDuration   = 0.4;
-    _anim_x.springOptions().bounce           = 0.2;
-    _anim_y.springOptions().visualDuration   = 0.4;
-    _anim_y.springOptions().bounce           = 0.2;
-    _anim_w.springOptions().visualDuration   = 0.4;
-    _anim_w.springOptions().bounce           = 0.2;
-    _anim_h.springOptions().visualDuration   = 0.4;
-    _anim_h.springOptions().bounce           = 0.2;
+    _anim_x.springOptions().visualDuration   = 0.18;
+    _anim_x.springOptions().bounce           = 0.12;
+    _anim_y.springOptions().visualDuration   = 0.18;
+    _anim_y.springOptions().bounce           = 0.12;
+    _anim_w.springOptions().visualDuration   = 0.18;
+    _anim_w.springOptions().bounce           = 0.12;
+    _anim_h.springOptions().visualDuration   = 0.18;
+    _anim_h.springOptions().bounce           = 0.12;
     _anim_opa.easingOptions().easingFunction = ease::linear;
 
     onInit();
@@ -125,7 +125,7 @@ void Window::close(bool teleport, bool triggerCallback)
     }
     _window->removeFlag(LV_OBJ_FLAG_CLICKABLE);
 
-    _anim_opa.easingOptions().duration = 0.8;
+    _anim_opa.easingOptions().duration = 0.15;
     update_anim(config.kfClosed, teleport);
 
     signal_window_opened().emit(false);

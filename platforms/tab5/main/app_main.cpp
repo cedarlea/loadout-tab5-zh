@@ -30,7 +30,7 @@ extern "C" void app_main(void)
     app::Init(callback);
     while (!app::IsDone()) {
         app::Update();
-        vTaskDelay(1);
+        vTaskDelay(pdMS_TO_TICKS(16));  // ~60 Hz: avoids 1000 Hz LVGL mutex contention
     }
     app::Destroy();
 }

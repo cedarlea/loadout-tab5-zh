@@ -102,11 +102,15 @@ void RX8130_Class::setTime(struct tm* time)
     rbuf = rbuf | RX8130_BIT_CTRL_STOP;
     writeRegister8(RX8130_REG_CTRL0, rbuf);
 
+    uint8_t mon1 = (uint8_t)(time->tm_mon + 1);
+    if (mon1 < 1 || mon1 > 12) mon1 = 1;
     uint8_t date[7] = {dec2bcd(time->tm_sec),       dec2bcd(time->tm_min),  dec2bcd(time->tm_hour),
-                       dec2bcd(time->tm_wday),      dec2bcd(time->tm_mday), dec2bcd(time->tm_mon),
+                       dec2bcd(time->tm_wday),      dec2bcd(time->tm_mday), dec2bcd(mon1),
                        dec2bcd(time->tm_year % 100)};
 
     writeRegister(RX8130_REG_SEC, date, 7);
+    // Clear VLF / stale flags after setting valid time
+    writeRegister8(RX8130_REG_FLAG, 0);
 
     // clear STOP bit after changing clock/calendar
     rbuf = readRegister8(RX8130_REG_CTRL0);
@@ -123,7 +127,8 @@ void RX8130_Class::getTime(struct tm* time)
     time->tm_min  = bcd2dec(date[RX8130_REG_MIN - 0x10] & 0x7f);
     time->tm_hour = bcd2dec(date[RX8130_REG_HOUR - 0x10] & 0x3f);  // only 24-hour clock
     time->tm_mday = bcd2dec(date[RX8130_REG_MDAY - 0x10] & 0x3f);
-    time->tm_mon  = bcd2dec(date[RX8130_REG_MONTH - 0x10] & 0x1f);
+    int mon1      = bcd2dec(date[RX8130_REG_MONTH - 0x10] & 0x1f);
+    time->tm_mon  = (mon1 >= 1 && mon1 <= 12) ? (mon1 - 1) : 0;
     time->tm_year = bcd2dec(date[RX8130_REG_YEAR - 0x10]);
     time->tm_wday = bcd2dec(date[RX8130_REG_WDAY - 0x10] & 0x7f);
 

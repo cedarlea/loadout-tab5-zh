@@ -324,6 +324,11 @@ private:
     lv_obj_t* _scan = nullptr;                     // linea de escaneo animada
     int _scan_y = 0;                               // posicion vertical del escaneo
     uint32_t _scan_t = 0;                          // ultimo paso del escaneo (ms)
+    uint32_t _stat_t = 0;                          // ultimo refresco RTC/INA226 (ms)
+    std::string _last_time_str;
+    std::string _last_date_str;
+    std::string _last_pow_str;
+    std::string _last_batt_str;
     lv_group_t* _home_group = nullptr;             // grupo de navegacion por teclado (home)
     std::vector<lv_obj_t*> _focusables;            // quick btns (para el grupo)
     std::vector<lv_obj_t*> _nav;                   // orden navegable: 9 tiles + quick btns
