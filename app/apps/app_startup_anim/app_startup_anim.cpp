@@ -9,6 +9,7 @@
 #include <smooth_ui_toolkit.h>
 #include <smooth_lvgl.h>
 #include <string>
+#include "assets/lv_font_zh.h"  // zh-CN: CJK subset fonts, fallback -> montserrat
 
 using namespace mooncake;
 
@@ -49,13 +50,13 @@ void AppStartupAnim::onOpen()
 
     _load = lv_label_create(scr);
     lv_label_set_text(_load, "");
-    lv_obj_set_style_text_font(_load, &lv_font_montserrat_44, 0);
+    lv_obj_set_style_text_font(_load, &lv_font_zh_44, 0);
     lv_obj_set_style_text_color(_load, lv_color_hex(COL_SCRAM), 0);
     lv_obj_align(_load, LV_ALIGN_CENTER, 0, -16);
 
     _status = lv_label_create(scr);
     lv_label_set_text(_status, "");
-    lv_obj_set_style_text_font(_status, &lv_font_montserrat_24, 0);
+    lv_obj_set_style_text_font(_status, &lv_font_zh_24, 0);
     lv_obj_set_style_text_color(_status, lv_color_hex(COL_DIM), 0);
     lv_obj_align(_status, LV_ALIGN_CENTER, 0, 48);
 
@@ -92,7 +93,7 @@ void AppStartupAnim::onRunning()
             lv_label_set_text(_load, s.c_str());
 
             // barra de progreso
-            std::string bar = "LOADING [";
+            std::string bar = "加载中 [";
             for (int i = 0; i < TLEN; i++) bar += (i < locked) ? '#' : '.';
             bar += "]";
             lv_label_set_text(_status, bar.c_str());
@@ -101,7 +102,7 @@ void AppStartupAnim::onRunning()
         if (locked >= TLEN && e >= (uint32_t)(TLEN * LOCK_MS)) {
             lv_label_set_text(_load, TARGET);
             lv_obj_set_style_text_color(_load, lv_color_hex(COL_OUT), 0);  // marca en ámbar
-            lv_label_set_text(_status, "READY");
+            lv_label_set_text(_status, "就绪");
             if (!_wifi_started) { GetHAL()->startWifiAp(); _wifi_started = true; }
             _state = S_HOLD; _t0 = now;
         }

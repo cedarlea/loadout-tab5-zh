@@ -30,6 +30,7 @@
 #define LOADOUT_VERSION "dev"
 #endif
 #include "assets/fa_icons.h"   // iconos FontAwesome (fuente fa_icons + macros FA_*)
+#include "assets/lv_font_zh.h"  // zh-CN: CJK subset fonts, fallback -> montserrat
 
 using namespace launcher_view;
 using namespace smooth_ui_toolkit;
@@ -46,10 +47,10 @@ struct Theme {
 };
 static const Theme THEMES[] = {
     // name             bg        card      border    title     label     icon      value     accent
-    {"Default",        0x070b0a, 0x0f1a16, 0x2f6f4f, 0xbfe9cf, 0xcfeede, 0x9be8b8, 0xe8fff0, 0x38ef7d},
-    {"Solarized Dark", 0x002b36, 0x073642, 0x586e75, 0x93a1a1, 0xeee8d5, 0x839496, 0xfdf6e3, 0x2aa198},
-    {"Solarized Light",0xfdf6e3, 0xeee8d5, 0x93a1a1, 0x586e75, 0x073642, 0x657b83, 0x002b36, 0xb58900},
-    {"Amber Mono",     0x0a0700, 0x1a1305, 0x6f5a2f, 0xffd479, 0xf0e6c8, 0xc8a85a, 0xfff4d6, 0xffae00},
+    {"默认",        0x070b0a, 0x0f1a16, 0x2f6f4f, 0xbfe9cf, 0xcfeede, 0x9be8b8, 0xe8fff0, 0x38ef7d},
+    {"Solarized 深色", 0x002b36, 0x073642, 0x586e75, 0x93a1a1, 0xeee8d5, 0x839496, 0xfdf6e3, 0x2aa198},
+    {"Solarized 浅色",0xfdf6e3, 0xeee8d5, 0x93a1a1, 0x586e75, 0x073642, 0x657b83, 0x002b36, 0xb58900},
+    {"琥珀单色",     0x0a0700, 0x1a1305, 0x6f5a2f, 0xffd479, 0xf0e6c8, 0xc8a85a, 0xfff4d6, 0xffae00},
 };
 static const int THEME_COUNT = (int)(sizeof(THEMES) / sizeof(THEMES[0]));
 static int      g_theme  = 0;
@@ -80,12 +81,12 @@ enum { G_LAUNCHER, G_OTA, G_FILES, G_CAMERA, G_MUSIC, G_ASK, G_COUNT,
        G_IMU, G_GPIO, G_I2C, G_UART, G_POWERINFO };
 struct TileDef { const char* icon; const char* name; };
 static const TileDef GRID[G_COUNT] = {
-    {FA_LAUNCHER, "LAUNCHER"},
-    {FA_OTA,      "OTA UPDATE"},
-    {FA_FILES,    "FILE BROWSER"},
-    {FA_CAMERA,   "CAMERA"},
-    {FA_MUSIC,    "MUSIC"},
-    {FA_ASK,      "ASK AI"},
+    {FA_LAUNCHER, "启动器"},
+    {FA_OTA,      "OTA 更新"},
+    {FA_FILES,    "文件管理"},
+    {FA_CAMERA,   "相机"},
+    {FA_MUSIC,    "音乐"},
+    {FA_ASK,      "问 AI"},
 };
 
 /* acciones (indices logicos para open_tile) */
@@ -138,7 +139,7 @@ public:
     void onOpen() override
     {
         _label = std::make_unique<Label>(_window->get());
-        _label->align(LV_ALIGN_CENTER, 0, 0); _label->setTextFont(&lv_font_montserrat_28);
+        _label->align(LV_ALIGN_CENTER, 0, 0); _label->setTextFont(&lv_font_zh_28);
         _label->setTextColor(lv_color_hex(COL_LABEL)); _label->setText(_body);
     }
     void onClose() override { _label.reset(); }
@@ -152,7 +153,7 @@ class FirmwareWindow : public ui::Window {
 public:
     FirmwareWindow()
     {
-        config.title = "LAUNCHER  -  Firmwares (.bin)"; config.bgColor = COL_CARD;
+        config.title = "启动器  -  固件 (.bin)"; config.bgColor = COL_CARD;
         config.borderColor = COL_BORDER; config.titleColor = COL_TITLE; config.closeBtn = true;
         config.kfClosed = {0, 0, 200, 140, 0}; config.kfOpened = {0, 0, 860, 480, 255};
     }
@@ -162,8 +163,8 @@ public:
         _list->align(LV_ALIGN_CENTER, 0, 24); _list->setSize(800, 360);
         _list->setBorderWidth(0); _list->setBgColor(lv_color_hex(0x0a120f));
         _msg = std::make_unique<Label>(_window->get());
-        _msg->align(LV_ALIGN_CENTER, 0, -16); _msg->setTextFont(&lv_font_montserrat_24);
-        _msg->setTextColor(lv_color_hex(COL_LABEL)); _msg->setText("Scanning SD for firmwares ...");
+        _msg->align(LV_ALIGN_CENTER, 0, -16); _msg->setTextFont(&lv_font_zh_24);
+        _msg->setTextColor(lv_color_hex(COL_LABEL)); _msg->setText("正在扫描 SD 中的固件 ...");
     }
     void onUpdate() override
     {
@@ -176,13 +177,13 @@ public:
                 lv_obj_set_style_bg_color(_bar, lv_color_hex(0x0a120f), LV_PART_MAIN);
                 lv_obj_set_style_bg_color(_bar, lv_color_hex(COL_ACCENT), LV_PART_INDICATOR);
                 _flashMsg = std::make_unique<Label>(_window->get());
-                _flashMsg->align(LV_ALIGN_CENTER, 0, 0); _flashMsg->setTextFont(&lv_font_montserrat_24);
+                _flashMsg->align(LV_ALIGN_CENTER, 0, 0); _flashMsg->setTextFont(&lv_font_zh_24);
                 _flashMsg->setTextColor(lv_color_hex(COL_ACCENT));
             }
-            if (fp == -2) { lv_bar_set_value(_bar, 0, LV_ANIM_OFF); _flashMsg->setText(LV_SYMBOL_WARNING "  Flash failed (incompatible?)"); }
+            if (fp == -2) { lv_bar_set_value(_bar, 0, LV_ANIM_OFF); _flashMsg->setText(LV_SYMBOL_WARNING "  刷入失败 (不兼容?)"); }
             else {
                 lv_bar_set_value(_bar, fp, LV_ANIM_OFF);
-                char b[40]; snprintf(b, sizeof(b), "Flashing... %d%%  (do not power off)", fp);
+                char b[64]; snprintf(b, sizeof(b), "刷入中... %d%%  (请勿断电)", fp);
                 _flashMsg->setText(b);
             }
         }
@@ -204,15 +205,15 @@ public:
                 GetHAL()->bootFirmwareAsync(std::string("/sd/") + name);  // progreso en onUpdate
             });
             auto lbl = std::make_unique<Label>(row->get());
-            lbl->align(LV_ALIGN_LEFT_MID, 12, 0); lbl->setTextFont(&lv_font_montserrat_24);
+            lbl->align(LV_ALIGN_LEFT_MID, 12, 0); lbl->setTextFont(&lv_font_zh_24);
             lbl->setTextColor(lv_color_hex(COL_ACCENT));
-            lbl->setText(std::string(LV_SYMBOL_PLAY "  ") + name + (isLast ? "   " LV_SYMBOL_REFRESH " last" : ""));
+            lbl->setText(std::string(LV_SYMBOL_PLAY "  ") + name + (isLast ? "   " LV_SYMBOL_REFRESH " 上次" : ""));
             _rows.push_back(std::move(row)); _rows_lbl.push_back(std::move(lbl));
             n++;
         }
         if (n == 0) _msg->setText(GetHAL()->isSdCardMounted()
-                                  ? "No .bin firmwares in SD root."
-                                  : "Insert an SD card with .bin firmwares.");
+                                  ? "SD 根目录无 .bin 固件."
+                                  : "请插入含 .bin 固件的 SD 卡.");
         else _msg.reset();
     }
     void onClose() override
@@ -236,7 +237,7 @@ class ControlWindow : public ui::Window {
 public:
     ControlWindow(bool brightness) : _bright(brightness)
     {
-        config.title = brightness ? "LCD BRIGHTNESS" : "SPEAKER VOLUME";
+        config.title = brightness ? "LCD 亮度" : "扬声器音量";
         config.bgColor = COL_CARD; config.borderColor = COL_BORDER; config.titleColor = COL_TITLE;
         config.closeBtn = true;
         config.kfClosed = {0, 0, 160, 120, 0}; config.kfOpened = {0, 0, 520, 320, 255};
@@ -245,7 +246,7 @@ public:
     void onOpen() override
     {
         _value = std::make_unique<Label>(_window->get());
-        _value->align(LV_ALIGN_CENTER, 0, -20); _value->setTextFont(&lv_font_montserrat_44);
+        _value->align(LV_ALIGN_CENTER, 0, -20); _value->setTextFont(&lv_font_zh_44);
         _value->setTextColor(lv_color_hex(COL_VALUE)); _value->setText("--");
 
         _minus = std::make_unique<Container>(_window->get());
@@ -275,7 +276,7 @@ private:
         auto l = lv_label_create(c->get());
         lv_label_set_text(l, txt); lv_obj_center(l);
         lv_obj_set_style_text_color(l, lv_color_hex(COL_ACCENT), 0);
-        lv_obj_set_style_text_font(l, &lv_font_montserrat_44, 0);
+        lv_obj_set_style_text_font(l, &lv_font_zh_44, 0);
     }
     bool _bright;
     std::unique_ptr<Label> _value;
@@ -304,7 +305,7 @@ class MotionWindow : public ui::Window {
 public:
     MotionWindow()
     {
-        config.title = "IMU / MOTION  -  Tilt"; config.bgColor = COL_CARD;
+        config.title = "IMU / 运动  -  倾斜"; config.bgColor = COL_CARD;
         config.borderColor = COL_BORDER; config.titleColor = COL_TITLE; config.closeBtn = true;
         config.kfClosed = {0, 0, 200, 140, 0}; config.kfOpened = {0, 0, 560, 560, 255};
     }
@@ -358,23 +359,23 @@ class I2cWindow : public ui::Window {
 public:
     I2cWindow()
     {
-        config.title = "I2C SCAN"; config.bgColor = COL_CARD; config.borderColor = COL_BORDER;
+        config.title = "I2C 扫描"; config.bgColor = COL_CARD; config.borderColor = COL_BORDER;
         config.titleColor = COL_TITLE; config.closeBtn = true;
         config.kfClosed = {0, 0, 200, 140, 0}; config.kfOpened = {0, 0, 780, 440, 255};
     }
     void onOpen() override
     {
         _msg = std::make_unique<Label>(_window->get());
-        _msg->align(LV_ALIGN_CENTER, 0, 0); _msg->setTextFont(&lv_font_montserrat_24);
+        _msg->align(LV_ALIGN_CENTER, 0, 0); _msg->setTextFont(&lv_font_zh_24);
         _msg->setTextColor(lv_color_hex(COL_LABEL));
-        _msg->setText("Scanning internal I2C bus ...");
+        _msg->setText("正在扫描内部 I2C 总线 ...");
     }
     void onUpdate() override
     {
         if (_state != Opened || _done) return;
         _done = true;
         auto fmt = [](const std::vector<uint8_t>& a) {
-            if (a.empty()) return std::string("(none)");
+            if (a.empty()) return std::string("(无)");
             std::string s;
             char b[8];
             for (size_t i = 0; i < a.size(); i++) {
@@ -383,9 +384,9 @@ public:
             }
             return s;
         };
-        std::string s = "Internal bus:\n  " + fmt(GetHAL()->i2cScan(true));
-        s += "\n\nExternal (ext.port1):\n  " + fmt(GetHAL()->i2cScan(false));
-        s += "\n\n(keyboard TCA8418 = 0x34)";
+        std::string s = "内部总线:\n  " + fmt(GetHAL()->i2cScan(true));
+        s += "\n\n外部 (ext.port1):\n  " + fmt(GetHAL()->i2cScan(false));
+        s += "\n\n(键盘 TCA8418 = 0x34)";
         _msg->setText(s.c_str());
     }
     void onClose() override { _msg.reset(); }
@@ -403,7 +404,7 @@ class FileBrowserWindow : public ui::Window {
 public:
     FileBrowserWindow()
     {
-        config.title = "FILE BROWSER"; config.bgColor = COL_CARD; config.borderColor = COL_BORDER;
+        config.title = "文件管理"; config.bgColor = COL_CARD; config.borderColor = COL_BORDER;
         config.titleColor = COL_TITLE; config.closeBtn = true;
         config.kfClosed = {0, 0, 200, 140, 0}; config.kfOpened = {0, 0, 1120, 650, 255};
     }
@@ -412,7 +413,7 @@ public:
         lv_obj_t* root = _window->get();
         // Ruta actual
         _path_lbl = std::make_unique<Label>(root);
-        _path_lbl->align(LV_ALIGN_TOP_LEFT, 24, 56); _path_lbl->setTextFont(&lv_font_montserrat_20);
+        _path_lbl->align(LV_ALIGN_TOP_LEFT, 24, 56); _path_lbl->setTextFont(&lv_font_zh_20);
         _path_lbl->setTextColor(lv_color_hex(COL_TITLE));
         // Lista (flex column, scrollable)
         _list = std::make_unique<Container>(root);
@@ -426,17 +427,17 @@ public:
         lv_obj_set_scrollbar_mode(lo, LV_SCROLLBAR_MODE_AUTO);
         // Barra de acciones (8 botones)
         int bx = 24; const int step = 134;
-        addBtn(root, LV_SYMBOL_EDIT  " Open", bx, 0x43D2FF, [this]{ actOpen(); });    bx += step;
-        addBtn(root, LV_SYMBOL_PLUS  " File", bx, 0x38EF7D, [this]{ actNewFile(); });  bx += step;
-        addBtn(root, LV_SYMBOL_DIRECTORY " Dir", bx, 0xFDBE1A, [this]{ actNewDir(); }); bx += step;
-        addBtn(root, LV_SYMBOL_COPY  " Copy", bx, 0xC0C8C4, [this]{ actClip(false); }); bx += step;
-        addBtn(root, LV_SYMBOL_CUT   " Cut",  bx, 0xC0C8C4, [this]{ actClip(true); });  bx += step;
-        addBtn(root, LV_SYMBOL_PASTE " Paste",bx, 0xC0C8C4, [this]{ actPaste(); });     bx += step;
-        addBtn(root, LV_SYMBOL_LOOP  " Ren",  bx, 0xFDBE1A, [this]{ actRename(); });    bx += step;
-        addBtn(root, LV_SYMBOL_TRASH " Del",  bx, 0xFF6B6B, [this]{ actDelete(); });
+        addBtn(root, LV_SYMBOL_EDIT  " 打开", bx, 0x43D2FF, [this]{ actOpen(); });    bx += step;
+        addBtn(root, LV_SYMBOL_PLUS  " 文件", bx, 0x38EF7D, [this]{ actNewFile(); });  bx += step;
+        addBtn(root, LV_SYMBOL_DIRECTORY " 目录", bx, 0xFDBE1A, [this]{ actNewDir(); }); bx += step;
+        addBtn(root, LV_SYMBOL_COPY  " 复制", bx, 0xC0C8C4, [this]{ actClip(false); }); bx += step;
+        addBtn(root, LV_SYMBOL_CUT   " 剪切",  bx, 0xC0C8C4, [this]{ actClip(true); });  bx += step;
+        addBtn(root, LV_SYMBOL_PASTE " 粘贴",bx, 0xC0C8C4, [this]{ actPaste(); });     bx += step;
+        addBtn(root, LV_SYMBOL_LOOP  " 改名",  bx, 0xFDBE1A, [this]{ actRename(); });    bx += step;
+        addBtn(root, LV_SYMBOL_TRASH " 删除",  bx, 0xFF6B6B, [this]{ actDelete(); });
         // Linea de estado (sobre la barra de botones)
         _msg = std::make_unique<Label>(root);
-        _msg->align(LV_ALIGN_BOTTOM_LEFT, 24, -70); _msg->setTextFont(&lv_font_montserrat_20);
+        _msg->align(LV_ALIGN_BOTTOM_LEFT, 24, -70); _msg->setTextFont(&lv_font_zh_20);
         _msg->setTextColor(lv_color_hex(COL_LABEL)); _msg->setText("");
         _dirty = true;
     }
@@ -474,7 +475,7 @@ private:
         b->setRadius(8); b->setBgColor(lv_color_hex(0x16241d)); b->setBorderWidth(1);
         b->setBorderColor(lv_color_hex(0x2a3a32));
         auto l = std::make_unique<Label>(b->get());
-        l->align(LV_ALIGN_CENTER, 0, 0); l->setTextFont(&lv_font_montserrat_20);
+        l->align(LV_ALIGN_CENTER, 0, 0); l->setTextFont(&lv_font_zh_20);
         l->setTextColor(lv_color_hex(color)); l->setText(txt);
         b->onClick().connect(cb);
         _btnLabels.push_back(std::move(l));
@@ -499,7 +500,7 @@ private:
         for (auto& e : files) addRow(e.name, false, is_text(e.name), false);
 
         if (entries.empty())
-            setStatus(GetHAL()->isSdCardMounted() ? "Empty folder." : "Insert an SD card.");
+            setStatus(GetHAL()->isSdCardMounted() ? "文件夹为空." : "请插入 SD 卡.");
         rebindGroup();
     }
 
@@ -542,7 +543,7 @@ private:
         row->setSize(LV_PCT(100), 42); row->setRadius(6); row->setBorderWidth(0);
         row->setBgColor(lv_color_hex(selected ? 0x1f4a3a : 0x0a120f));
         auto l = std::make_unique<Label>(row->get());
-        l->align(LV_ALIGN_LEFT_MID, 10, 0); l->setTextFont(&lv_font_montserrat_24);
+        l->align(LV_ALIGN_LEFT_MID, 10, 0); l->setTextFont(&lv_font_zh_24);
         uint32_t c = isUp ? 0xC0C8C4 : (isDir ? 0xFDBE1A : (txt ? 0x38EF7D : 0x43D2FF));
         l->setTextColor(lv_color_hex(c));
         l->setText(std::string(isUp ? LV_SYMBOL_LEFT "  .."
@@ -573,9 +574,9 @@ private:
 
     void actOpen()
     {
-        if (_sel.empty()) { setStatus("Select a file first."); return; }
+        if (_sel.empty()) { setStatus("请先选择文件."); return; }
         if (is_text(_sel) && s_view) s_view->request_edit(full(_sel));
-        else setStatus("Not a text file.");
+        else setStatus("不是文本文件.");
     }
     std::string uniqueName(const std::string& base, const std::string& ext)
     {
@@ -591,40 +592,40 @@ private:
     void actNewFile()
     {
         std::string n = uniqueName("new_file", ".txt");
-        if (GetHAL()->createFile(full(n))) { _sel = n; setStatus("Created " + n); }
-        else setStatus("Create failed.");
+        if (GetHAL()->createFile(full(n))) { _sel = n; setStatus("已创建 " + n); }
+        else setStatus("创建失败.");
         _dirty = true;
     }
     void actNewDir()
     {
         std::string n = uniqueName("new_folder", "");
-        if (GetHAL()->makeDir(full(n))) setStatus("Created " + n);
-        else setStatus("Mkdir failed.");
+        if (GetHAL()->makeDir(full(n))) setStatus("已创建 " + n);
+        else setStatus("建目录失败.");
         _dirty = true;
     }
     void actClip(bool cut)
     {
-        if (_sel.empty()) { setStatus("Select a file first."); return; }
+        if (_sel.empty()) { setStatus("请先选择文件."); return; }
         s_clip_path = full(_sel); s_clip_cut = cut;
-        setStatus(std::string(cut ? "Cut: " : "Copied: ") + _sel);
+        setStatus(std::string(cut ? "剪切: " : "已复制: ") + _sel);
     }
     void actPaste()
     {
-        if (s_clip_path.empty()) { setStatus("Clipboard empty."); return; }
+        if (s_clip_path.empty()) { setStatus("剪贴板为空."); return; }
         auto p = s_clip_path.find_last_of('/');
         std::string name = (p == std::string::npos) ? s_clip_path : s_clip_path.substr(p + 1);
         std::string dst = full(name);
         bool ok = s_clip_cut ? GetHAL()->movePath(s_clip_path, dst)
                              : GetHAL()->copyFile(s_clip_path, dst);
-        setStatus(ok ? (s_clip_cut ? "Moved." : "Pasted.") : "Paste failed.");
+        setStatus(ok ? (s_clip_cut ? "已移动." : "已粘贴.") : "粘贴失败.");
         if (ok && s_clip_cut) s_clip_path.clear();
         _dirty = true;
     }
     void actDelete()
     {
-        if (_sel.empty()) { setStatus("Select a file first."); return; }
+        if (_sel.empty()) { setStatus("请先选择文件."); return; }
         bool ok = GetHAL()->deletePath(full(_sel));
-        setStatus(ok ? "Deleted." : "Delete failed.");
+        setStatus(ok ? "已删除." : "删除失败.");
         if (ok) _sel.clear();
         _dirty = true;
     }
@@ -634,7 +635,7 @@ private:
     // evento) para no borrar el grupo del teclado mientras el indev procesa ENTER.
     void actRename()
     {
-        if (_sel.empty()) { setStatus("Select a file first."); return; }
+        if (_sel.empty()) { setStatus("请先选择文件."); return; }
         if (_renaming) return;
         _startRename = true;
     }
@@ -646,11 +647,11 @@ private:
         lv_textarea_set_text(_renameTa, _sel.c_str());
         lv_obj_set_size(_renameTa, 760, 58);
         lv_obj_align(_renameTa, LV_ALIGN_CENTER, 0, 0);
-        lv_obj_set_style_text_font(_renameTa, &lv_font_montserrat_24, 0);
+        lv_obj_set_style_text_font(_renameTa, &lv_font_zh_24, 0);
         lv_obj_set_style_border_color(_renameTa, lv_color_hex(COL_ACCENT), 0);
         lv_obj_add_event_cb(_renameTa, rename_ready_cb, LV_EVENT_READY, this);
         lv_obj_add_event_cb(_renameTa, rename_key_cb, LV_EVENT_KEY, this);
-        setStatus("Rename: edit, Enter = OK, Esc = cancel");
+        setStatus("重命名: 编辑后 Enter = 确定, Esc = 取消");
         if (GetHAL()->lvKeyboard) lv_indev_set_group(GetHAL()->lvKeyboard, nullptr);
         if (_grp) { lv_group_del(_grp); _grp = nullptr; }
         _grp = lv_group_create();
@@ -676,10 +677,10 @@ private:
             std::string nn = lv_textarea_get_text(_renameTa);
             for (auto& c : nn) if (c == '/' || c == '\\') c = '_';
             if (!nn.empty() && nn != _sel && GetHAL()->movePath(full(_sel), full(nn))) {
-                _sel = nn; setStatus("Renamed to " + nn);
-            } else setStatus("Rename failed.");
+                _sel = nn; setStatus("已重命名为 " + nn);
+            } else setStatus("重命名失败.");
         } else {
-            setStatus("Rename cancelled.");
+            setStatus("重命名已取消.");
         }
         if (_renameTa) { lv_obj_del(_renameTa); _renameTa = nullptr; }
         _renaming = false;
@@ -708,7 +709,7 @@ class TextEditorWindow : public ui::Window {
 public:
     TextEditorWindow(const std::string& path) : _path(path)
     {
-        config.title = std::string("EDIT  -  ") + path;
+        config.title = std::string("编辑  -  ") + path;
         config.bgColor = COL_CARD; config.borderColor = COL_BORDER; config.titleColor = COL_TITLE;
         config.closeBtn = true; config.clickBgClose = false;  // no cerrar al tocar fuera mientras editas
         config.kfClosed = {0, 0, 200, 140, 0}; config.kfOpened = {0, 0, 940, 600, 255};
@@ -719,7 +720,7 @@ public:
         _ta = lv_textarea_create(_window->get());
         lv_obj_set_size(_ta, 880, 430);
         lv_obj_align(_ta, LV_ALIGN_TOP_MID, 0, 50);
-        lv_obj_set_style_text_font(_ta, &lv_font_montserrat_20, 0);
+        lv_obj_set_style_text_font(_ta, &lv_font_zh_20, 0);
         lv_obj_set_style_bg_color(_ta, lv_color_hex(0x0a120f), 0);
         lv_obj_set_style_text_color(_ta, lv_color_hex(COL_LABEL), 0);
         lv_obj_set_style_border_color(_ta, lv_color_hex(COL_BORDER), 0);
@@ -732,22 +733,22 @@ public:
 
         _status = lv_label_create(_window->get());
         lv_obj_align(_status, LV_ALIGN_BOTTOM_LEFT, 30, -28);
-        lv_obj_set_style_text_font(_status, &lv_font_montserrat_20, 0);
+        lv_obj_set_style_text_font(_status, &lv_font_zh_20, 0);
         lv_obj_set_style_text_color(_status, lv_color_hex(0x9be8b8), 0);
-        lv_label_set_text(_status, GetHAL()->isKeyboardConnected() ? "Keyboard ready"
-                                                                   : "Connect a USB keyboard to type");
+        lv_label_set_text(_status, GetHAL()->isKeyboardConnected() ? "键盘就绪"
+                                                                   : "请连接 USB 键盘输入");
 
         _save = std::make_unique<Container>(_window->get());
         _save->setSize(220, 60); _save->setRadius(10); _save->setBgColor(lv_color_hex(0x16382b));
         _save->setBorderWidth(1); _save->align(LV_ALIGN_BOTTOM_RIGHT, -30, -22);
         _save->onClick().connect([this] {
             bool ok = GetHAL()->writeTextFile(_path, lv_textarea_get_text(_ta));
-            lv_label_set_text(_status, ok ? "Saved." : "Save failed.");
+            lv_label_set_text(_status, ok ? "已保存." : "保存失败.");
         });
         auto sl = lv_label_create(_save->get());
-        lv_label_set_text(sl, LV_SYMBOL_SAVE "  Save"); lv_obj_center(sl);
+        lv_label_set_text(sl, LV_SYMBOL_SAVE "  保存"); lv_obj_center(sl);
         lv_obj_set_style_text_color(sl, lv_color_hex(COL_ACCENT), 0);
-        lv_obj_set_style_text_font(sl, &lv_font_montserrat_24, 0);
+        lv_obj_set_style_text_font(sl, &lv_font_zh_24, 0);
     }
     void onClose() override
     {
@@ -777,7 +778,7 @@ class GpioWindow : public ui::Window {
 public:
     GpioWindow()
     {
-        config.title = "GPIO / IO TEST"; config.bgColor = COL_CARD; config.borderColor = COL_BORDER;
+        config.title = "GPIO / IO 测试"; config.bgColor = COL_CARD; config.borderColor = COL_BORDER;
         config.titleColor = COL_TITLE; config.closeBtn = true;
         config.kfClosed = {0, 0, 200, 140, 0}; config.kfOpened = {0, 0, 760, 480, 255};
     }
@@ -795,7 +796,7 @@ public:
             int col = i % 2, row = i / 2;
             auto lab = std::make_unique<Label>(cont);
             lab->align(LV_ALIGN_TOP_LEFT, 60 + col * 360, 70 + row * 80);
-            lab->setTextFont(&lv_font_montserrat_28); lab->setTextColor(lv_color_hex(COL_LABEL));
+            lab->setTextFont(&lv_font_zh_28); lab->setTextColor(lv_color_hex(COL_LABEL));
             lab->setText(std::string("GPIO ") + std::to_string(pins[i]));
 
             lv_obj_t* sw = lv_switch_create(cont);
@@ -817,7 +818,7 @@ class CameraWindow : public ui::Window {
 public:
     CameraWindow()
     {
-        config.title = "CAMERA"; config.bgColor = COL_CARD; config.borderColor = COL_BORDER;
+        config.title = "相机"; config.bgColor = COL_CARD; config.borderColor = COL_BORDER;
         config.titleColor = COL_TITLE; config.closeBtn = true;
         config.kfClosed = {0, 0, 200, 140, 0}; config.kfOpened = {0, 0, 900, 560, 255};
     }
@@ -872,7 +873,7 @@ class UartWindow : public ui::Window {
 public:
     UartWindow()
     {
-        config.title = "UART MONITOR"; config.bgColor = COL_CARD; config.borderColor = COL_BORDER;
+        config.title = "UART 监视器"; config.bgColor = COL_CARD; config.borderColor = COL_BORDER;
         config.titleColor = COL_TITLE; config.closeBtn = true;
         config.kfClosed = {0, 0, 200, 140, 0}; config.kfOpened = {0, 0, 860, 480, 255};
     }
@@ -882,18 +883,18 @@ public:
         lv_label_set_long_mode(_rx, LV_LABEL_LONG_WRAP);
         lv_obj_set_size(_rx, 800, 320);
         lv_obj_align(_rx, LV_ALIGN_TOP_MID, 0, 50);
-        lv_obj_set_style_text_font(_rx, &lv_font_montserrat_20, 0);
+        lv_obj_set_style_text_font(_rx, &lv_font_zh_20, 0);
         lv_obj_set_style_text_color(_rx, lv_color_hex(0x43d2ff), 0);
-        lv_label_set_text(_rx, "Waiting for UART/RS485 data ...");
+        lv_label_set_text(_rx, "等待 UART/RS485 数据 ...");
 
         _send = std::make_unique<Container>(_window->get());
         _send->setSize(260, 60); _send->setRadius(10); _send->setBgColor(lv_color_hex(0x16382b));
         _send->setBorderWidth(1); _send->align(LV_ALIGN_BOTTOM_MID, 0, -16);
         _send->onClick().connect([] { GetHAL()->uartMonitorSend("Hello from LOADOUT!"); });
         auto sl = lv_label_create(_send->get());
-        lv_label_set_text(sl, "Send test"); lv_obj_center(sl);
+        lv_label_set_text(sl, "发送测试"); lv_obj_center(sl);
         lv_obj_set_style_text_color(sl, lv_color_hex(COL_ACCENT), 0);
-        lv_obj_set_style_text_font(sl, &lv_font_montserrat_20, 0);
+        lv_obj_set_style_text_font(sl, &lv_font_zh_20, 0);
     }
     void onUpdate() override
     {
@@ -920,17 +921,17 @@ class PowerWindow : public ui::Window {
 public:
     PowerWindow()
     {
-        config.title = "POWER"; config.bgColor = COL_CARD; config.borderColor = COL_BORDER;
+        config.title = "电源"; config.bgColor = COL_CARD; config.borderColor = COL_BORDER;
         config.titleColor = COL_TITLE; config.closeBtn = true;
         config.kfClosed = {0, 0, 160, 120, 0}; config.kfOpened = {0, 0, 560, 320, 255};
     }
     void onOpen() override
     {
         _off = std::make_unique<Container>(_window->get());
-        mkbtn(_off.get(), LV_SYMBOL_POWER "  POWER OFF", 0xff5f57, -52);
+        mkbtn(_off.get(), LV_SYMBOL_POWER "  关机", 0xff5f57, -52);
         _off->onClick().connect([] { GetHAL()->powerOff(); });
         _slp = std::make_unique<Container>(_window->get());
-        mkbtn(_slp.get(), "SLEEP", COL_ACCENT, 52);
+        mkbtn(_slp.get(), "休眠", COL_ACCENT, 52);
         _slp->onClick().connect([] { GetHAL()->sleepAndRtcWakeup(); });
     }
     void onClose() override { _off.reset(); _slp.reset(); }
@@ -941,7 +942,7 @@ private:
         c->setBorderWidth(1); c->align(LV_ALIGN_CENTER, 0, y);
         auto l = lv_label_create(c->get()); lv_label_set_text(l, txt); lv_obj_center(l);
         lv_obj_set_style_text_color(l, lv_color_hex(col), 0);
-        lv_obj_set_style_text_font(l, &lv_font_montserrat_28, 0);
+        lv_obj_set_style_text_font(l, &lv_font_zh_28, 0);
     }
     std::unique_ptr<Container> _off, _slp;
 };
@@ -951,7 +952,7 @@ class WifiWindow : public ui::Window {
 public:
     WifiWindow()
     {
-        config.title = "WIFI / NETWORK"; config.bgColor = COL_CARD; config.borderColor = COL_BORDER;
+        config.title = "Wi-Fi / 网络"; config.bgColor = COL_CARD; config.borderColor = COL_BORDER;
         config.titleColor = COL_TITLE; config.closeBtn = true;
         config.kfClosed = {0, 0, 200, 140, 0}; config.kfOpened = {0, 0, 780, 420, 255};
     }
@@ -959,14 +960,14 @@ public:
     {
         _info = std::make_unique<Label>(_window->get());
         _info->align(LV_ALIGN_CENTER, 0, -30);
-        _info->setTextFont(&lv_font_montserrat_24);
+        _info->setTextFont(&lv_font_zh_24);
         _info->setTextColor(lv_color_hex(COL_LABEL));
-        _info->setText(std::string("Access Point active:\n\n"
+        _info->setText(std::string("热点已开启:\n\n"
                        "  SSID:  LOADOUT\n"
-                       "  Pass:  ") + GetHAL()->getSettingStr("wifi_pass", "loadout1234") + "\n");
+                       "  密码:  ") + GetHAL()->getSettingStr("wifi_pass", "loadout1234") + "\n");
         _url = std::make_unique<Label>(_window->get());
         _url->align(LV_ALIGN_CENTER, 0, 96);
-        _url->setTextFont(&lv_font_montserrat_28);
+        _url->setTextFont(&lv_font_zh_28);
         _url->setTextColor(lv_color_hex(COL_ACCENT));
         _url->setText(LV_SYMBOL_WIFI "  http://192.168.4.1");
     }
@@ -980,28 +981,28 @@ class AboutWindow : public ui::Window {
 public:
     AboutWindow()
     {
-        config.title = "ABOUT"; config.bgColor = COL_CARD; config.borderColor = COL_BORDER;
+        config.title = "关于"; config.bgColor = COL_CARD; config.borderColor = COL_BORDER;
         config.titleColor = COL_TITLE; config.closeBtn = true;
         config.kfClosed = {0, 0, 200, 140, 0}; config.kfOpened = {0, 0, 720, 440, 255};
     }
     void onOpen() override
     {
         _logo = std::make_unique<Label>(_window->get());
-        _logo->align(LV_ALIGN_TOP_MID, 0, 70); _logo->setTextFont(&lv_font_montserrat_44);
+        _logo->align(LV_ALIGN_TOP_MID, 0, 70); _logo->setTextFont(&lv_font_zh_44);
         _logo->setTextColor(lv_color_hex(COL_ACCENT)); _logo->setText("// LOADOUT");
 
         _ver = std::make_unique<Label>(_window->get());
-        _ver->align(LV_ALIGN_TOP_MID, 0, 130); _ver->setTextFont(&lv_font_montserrat_24);
+        _ver->align(LV_ALIGN_TOP_MID, 0, 130); _ver->setTextFont(&lv_font_zh_24);
         _ver->setTextColor(lv_color_hex(COL_VALUE)); _ver->setText(std::string("v") + LOADOUT_VERSION);
 
         _by = std::make_unique<Label>(_window->get());
-        _by->align(LV_ALIGN_CENTER, 0, 40); _by->setTextFont(&lv_font_montserrat_24);
+        _by->align(LV_ALIGN_CENTER, 0, 40); _by->setTextFont(&lv_font_zh_24);
         _by->setTextColor(lv_color_hex(COL_LABEL));
-        _by->setText("developed by\nidiotsandwich.club");
+        _by->setText("开发\nidiotsandwich.club");
         lv_obj_set_style_text_align(_by->get(), LV_TEXT_ALIGN_CENTER, 0);
 
         _mail = std::make_unique<Label>(_window->get());
-        _mail->align(LV_ALIGN_BOTTOM_MID, 0, -28); _mail->setTextFont(&lv_font_montserrat_20);
+        _mail->align(LV_ALIGN_BOTTOM_MID, 0, -28); _mail->setTextFont(&lv_font_zh_20);
         _mail->setTextColor(lv_color_hex(COL_ICON)); _mail->setText("hello@idiotsandwich.club");
     }
     void onClose() override { _logo.reset(); _ver.reset(); _by.reset(); _mail.reset(); }
@@ -1014,7 +1015,7 @@ class SettingsWindow : public ui::Window {
 public:
     SettingsWindow()
     {
-        config.title = "SETTINGS"; config.bgColor = COL_CARD; config.borderColor = COL_BORDER;
+        config.title = "设置"; config.bgColor = COL_CARD; config.borderColor = COL_BORDER;
         config.titleColor = COL_TITLE; config.closeBtn = true;
         config.kfClosed = {0, 0, 200, 140, 0}; config.kfOpened = {0, 0, 900, 700, 255};
     }
@@ -1023,8 +1024,8 @@ public:
         lv_obj_t* root = _window->get();
         // --- Theme ---
         _lab = std::make_unique<Label>(root);
-        _lab->align(LV_ALIGN_TOP_LEFT, 30, 60); _lab->setTextFont(&lv_font_montserrat_24);
-        _lab->setTextColor(lv_color_hex(COL_LABEL)); _lab->setText("Theme");
+        _lab->align(LV_ALIGN_TOP_LEFT, 30, 60); _lab->setTextFont(&lv_font_zh_24);
+        _lab->setTextColor(lv_color_hex(COL_LABEL)); _lab->setText("主题");
 
         for (int i = 0; i < THEME_COUNT; i++) {
             const Theme& th = THEMES[i];
@@ -1040,9 +1041,9 @@ public:
             lv_obj_clear_flag(dot->get(), LV_OBJ_FLAG_CLICKABLE);
             std::string sn = th.name;  // nombre corto que cabe en la tarjeta
             if (sn.rfind("Solarized ", 0) == 0) sn = "Sol. " + sn.substr(10);
-            else if (sn == "Amber Mono") sn = "Amber";
+            else if (sn == "琥珀单色") sn = "琥珀";
             auto nm = std::make_unique<Label>(sw->get());
-            nm->align(LV_ALIGN_LEFT_MID, 48, 0); nm->setTextFont(&lv_font_montserrat_18);
+            nm->align(LV_ALIGN_LEFT_MID, 48, 0); nm->setTextFont(&lv_font_zh_18);
             nm->setTextColor(lv_color_hex(th.title)); nm->setText(sn);
             lv_obj_clear_flag(nm->get(), LV_OBJ_FLAG_CLICKABLE);
             int idx = i;
@@ -1054,7 +1055,7 @@ public:
                     _sw[k]->setBorderWidth(k == idx ? 4 : 2);
                     _sw[k]->setBorderColor(lv_color_hex(k == idx ? THEMES[idx].accent : 0x2a3a32));
                 }
-                if (_status) _status->setText(std::string("Theme: ") + THEMES[idx].name);
+                if (_status) _status->setText(std::string("主题: ") + THEMES[idx].name);
                 if (s_view) s_view->requestThemeReload();  // repinta el home en vivo al cerrar
             });
             _dots.push_back(std::move(dot));
@@ -1068,32 +1069,32 @@ public:
         _bgBtn->setRadius(8); _bgBtn->setBorderWidth(1);
         _bgBtn->setBorderColor(lv_color_hex(0x2a3a32)); _bgBtn->setBgColor(lv_color_hex(0x12241c));
         _bgLab = std::make_unique<Label>(_bgBtn->get());
-        _bgLab->align(LV_ALIGN_CENTER, 0, 0); _bgLab->setTextFont(&lv_font_montserrat_20);
+        _bgLab->align(LV_ALIGN_CENTER, 0, 0); _bgLab->setTextFont(&lv_font_zh_20);
         refreshBgLab();
         _bgBtn->onClick().connect([this] {
             int v = GetHAL()->getSettingInt("bg_fx", 1) ? 0 : 1;
             GetHAL()->setSettingInt("bg_fx", v);
             refreshBgLab();
-            if (_status) _status->setText(v ? "Background ON" : "Background OFF");
+            if (_status) _status->setText(v ? "背景已开启" : "背景已关闭");
             if (s_view) s_view->requestThemeReload();  // aplica al cerrar Settings
         });
 
         // --- Home WiFi (STA) ---
         _wifiLab = std::make_unique<Label>(root);
-        _wifiLab->align(LV_ALIGN_TOP_LEFT, 30, 230); _wifiLab->setTextFont(&lv_font_montserrat_24);
-        _wifiLab->setTextColor(lv_color_hex(COL_LABEL)); _wifiLab->setText("Home WiFi (internet)");
+        _wifiLab->align(LV_ALIGN_TOP_LEFT, 30, 230); _wifiLab->setTextFont(&lv_font_zh_24);
+        _wifiLab->setTextColor(lv_color_hex(COL_LABEL)); _wifiLab->setText("家庭 Wi-Fi (互联网)");
         _wifiStat = std::make_unique<Label>(root);
-        _wifiStat->align(LV_ALIGN_TOP_LEFT, 30, 264); _wifiStat->setTextFont(&lv_font_montserrat_20);
+        _wifiStat->align(LV_ALIGN_TOP_LEFT, 30, 264); _wifiStat->setTextFont(&lv_font_zh_20);
         _wifiStat->setTextColor(lv_color_hex(COL_ACCENT)); _wifiStat->setText("...");
         _wifiHint = std::make_unique<Label>(root);
-        _wifiHint->align(LV_ALIGN_TOP_LEFT, 30, 296); _wifiHint->setTextFont(&lv_font_montserrat_20);
+        _wifiHint->align(LV_ALIGN_TOP_LEFT, 30, 296); _wifiHint->setTextFont(&lv_font_zh_20);
         _wifiHint->setTextColor(lv_color_hex(0x7a8a82));
-        _wifiHint->setText("Edit /sd/loadout.conf  ->  wifi_sta_ssid= / wifi_sta_pass= / theme=");
+        _wifiHint->setText("编辑 /sd/loadout.conf  ->  wifi_sta_ssid= / wifi_sta_pass= / theme=");
 
         // --- RTC clock: campo de texto editable con teclado (mas eficiente) ---
         _rtcLab = std::make_unique<Label>(root);
-        _rtcLab->align(LV_ALIGN_TOP_LEFT, 30, 352); _rtcLab->setTextFont(&lv_font_montserrat_24);
-        _rtcLab->setTextColor(lv_color_hex(COL_LABEL)); _rtcLab->setText("Clock (RTC)  -  type  YYYY-MM-DD HH:MM");
+        _rtcLab->align(LV_ALIGN_TOP_LEFT, 30, 352); _rtcLab->setTextFont(&lv_font_zh_24);
+        _rtcLab->setTextColor(lv_color_hex(COL_LABEL)); _rtcLab->setText("时钟 (RTC)  -  输入  YYYY-MM-DD HH:MM");
         struct tm t = {};
         GetHAL()->getRtcTime(&t);
         if (t.tm_year < 124) { t.tm_year = 126; t.tm_mon = 0; t.tm_mday = 1; }
@@ -1104,7 +1105,7 @@ public:
         lv_textarea_set_one_line(_rtcTa, true);
         lv_textarea_set_text(_rtcTa, cur);
         lv_obj_set_size(_rtcTa, 470, 56); lv_obj_align(_rtcTa, LV_ALIGN_TOP_LEFT, 30, 392);
-        lv_obj_set_style_text_font(_rtcTa, &lv_font_montserrat_28, 0);
+        lv_obj_set_style_text_font(_rtcTa, &lv_font_zh_28, 0);
         lv_obj_set_style_border_color(_rtcTa, lv_color_hex(COL_ACCENT), 0);
         lv_obj_add_event_cb(_rtcTa, rtc_ready_cb, LV_EVENT_READY, this);  // Enter = SET
         _apply = std::make_unique<Container>(root);
@@ -1112,15 +1113,15 @@ public:
         _apply->setRadius(8); _apply->setBgColor(lv_color_hex(0x16382b)); _apply->setBorderWidth(1);
         _apply->setBorderColor(lv_color_hex(COL_ACCENT));
         _applyLab = std::make_unique<Label>(_apply->get());
-        _applyLab->align(LV_ALIGN_CENTER, 0, 0); _applyLab->setTextFont(&lv_font_montserrat_24);
-        _applyLab->setTextColor(lv_color_hex(COL_ACCENT)); _applyLab->setText(LV_SYMBOL_OK " SET");
+        _applyLab->align(LV_ALIGN_CENTER, 0, 0); _applyLab->setTextFont(&lv_font_zh_24);
+        _applyLab->setTextColor(lv_color_hex(COL_ACCENT)); _applyLab->setText(LV_SYMBOL_OK " 设置");
         _apply->onClick().connect([this] { applyRtc(); });
 
         // --- Lock PIN: bloqueo de arranque (4-8 digitos; vacio = sin bloqueo) ---
         _pinLab = std::make_unique<Label>(root);
-        _pinLab->align(LV_ALIGN_TOP_LEFT, 30, 470); _pinLab->setTextFont(&lv_font_montserrat_24);
+        _pinLab->align(LV_ALIGN_TOP_LEFT, 30, 470); _pinLab->setTextFont(&lv_font_zh_24);
         _pinLab->setTextColor(lv_color_hex(COL_LABEL));
-        _pinLab->setText("Lock PIN  -  4-8 digits  (empty = off)");
+        _pinLab->setText("锁屏 PIN  -  4-8 位数字  (留空 = 关闭)");
         _pinTa = lv_textarea_create(root);
         lv_textarea_set_one_line(_pinTa, true);
         lv_textarea_set_password_mode(_pinTa, true);
@@ -1128,7 +1129,7 @@ public:
         lv_textarea_set_max_length(_pinTa, 8);
         lv_textarea_set_text(_pinTa, GetHAL()->getSettingStr("pin", "").c_str());
         lv_obj_set_size(_pinTa, 280, 56); lv_obj_align(_pinTa, LV_ALIGN_TOP_LEFT, 30, 510);
-        lv_obj_set_style_text_font(_pinTa, &lv_font_montserrat_28, 0);
+        lv_obj_set_style_text_font(_pinTa, &lv_font_zh_28, 0);
         lv_obj_set_style_border_color(_pinTa, lv_color_hex(COL_ACCENT), 0);
         lv_obj_add_event_cb(_pinTa, ta_focus_cb, LV_EVENT_CLICKED, this);
         _pinBtn = std::make_unique<Container>(root);
@@ -1136,11 +1137,11 @@ public:
         _pinBtn->setRadius(8); _pinBtn->setBgColor(lv_color_hex(0x16382b)); _pinBtn->setBorderWidth(1);
         _pinBtn->setBorderColor(lv_color_hex(COL_ACCENT));
         _pinBtnLab = std::make_unique<Label>(_pinBtn->get());
-        _pinBtnLab->align(LV_ALIGN_CENTER, 0, 0); _pinBtnLab->setTextFont(&lv_font_montserrat_24);
-        _pinBtnLab->setTextColor(lv_color_hex(COL_ACCENT)); _pinBtnLab->setText(LV_SYMBOL_OK " SET");
+        _pinBtnLab->align(LV_ALIGN_CENTER, 0, 0); _pinBtnLab->setTextFont(&lv_font_zh_24);
+        _pinBtnLab->setTextColor(lv_color_hex(COL_ACCENT)); _pinBtnLab->setText(LV_SYMBOL_OK " 设置");
         _pinBtn->onClick().connect([this] { applyPin(); });
         _pinStat = std::make_unique<Label>(root);
-        _pinStat->align(LV_ALIGN_TOP_LEFT, 530, 524); _pinStat->setTextFont(&lv_font_montserrat_20);
+        _pinStat->align(LV_ALIGN_TOP_LEFT, 530, 524); _pinStat->setTextFont(&lv_font_zh_20);
         refreshPinStat();
 
         // Teclado -> campos editables (RTC + PIN). Toca un campo para enfocarlo.
@@ -1153,8 +1154,8 @@ public:
         if (GetHAL()->lvKeyboard) lv_indev_set_group(GetHAL()->lvKeyboard, _grp);
 
         _status = std::make_unique<Label>(root);
-        _status->align(LV_ALIGN_BOTTOM_MID, 0, -16); _status->setTextFont(&lv_font_montserrat_20);
-        _status->setTextColor(lv_color_hex(0x9be8b8)); _status->setText("Theme / WiFi / Clock");
+        _status->align(LV_ALIGN_BOTTOM_MID, 0, -16); _status->setTextFont(&lv_font_zh_20);
+        _status->setTextColor(lv_color_hex(0x9be8b8)); _status->setText("主题 / Wi-Fi / 时钟");
     }
     void onUpdate() override
     {
@@ -1180,7 +1181,7 @@ private:
     void refreshPinStat()
     {
         bool on = GetHAL()->getSettingStr("pin", "").size() >= 4;
-        _pinStat->setText(on ? LV_SYMBOL_OK "  Lock ON" : "Lock OFF");
+        _pinStat->setText(on ? LV_SYMBOL_OK "  锁屏已开启" : "锁屏已关闭");
         _pinStat->setTextColor(lv_color_hex(on ? COL_ACCENT : 0x7a8a82));
     }
     void applyPin()
@@ -1189,12 +1190,12 @@ private:
         std::string p = lv_textarea_get_text(_pinTa);
         if (p.empty()) {
             GetHAL()->setSettingStr("pin", "");
-            if (_status) _status->setText("Lock disabled");
+            if (_status) _status->setText("锁屏已禁用");
         } else if (p.size() >= 4 && p.size() <= 8) {
             GetHAL()->setSettingStr("pin", p);
-            if (_status) _status->setText("PIN saved - active on next boot");
+            if (_status) _status->setText("PIN 已保存 - 下次启动生效");
         } else if (_status) {
-            _status->setText("PIN must be 4-8 digits");
+            _status->setText("PIN 须为 4-8 位数字");
         }
         refreshPinStat();
     }
@@ -1207,8 +1208,8 @@ private:
     void refreshBgLab()
     {
         bool on = GetHAL()->getSettingInt("bg_fx", 1);
-        _bgLab->setText(on ? LV_SYMBOL_EYE_OPEN "  Animated background: ON"
-                           : LV_SYMBOL_EYE_CLOSE "  Animated background: OFF");
+        _bgLab->setText(on ? LV_SYMBOL_EYE_OPEN "  动态背景: 开"
+                           : LV_SYMBOL_EYE_CLOSE "  动态背景: 关");
         _bgLab->setTextColor(lv_color_hex(on ? COL_ACCENT : 0x7a8a82));
     }
     void applyRtc()
@@ -1222,9 +1223,9 @@ private:
             t.tm_year = Y - 1900; t.tm_mon = Mo - 1; t.tm_mday = D;
             t.tm_hour = H; t.tm_min = Mi; t.tm_sec = 0;
             GetHAL()->setRtcTime(t);
-            if (_status) _status->setText("Clock set");
+            if (_status) _status->setText("时钟已设置");
         } else if (_status) {
-            _status->setText("Format: YYYY-MM-DD HH:MM (year>=2024)");
+            _status->setText("格式: YYYY-MM-DD HH:MM (年份>=2024)");
         }
     }
     static void rtc_ready_cb(lv_event_t* e)
@@ -1245,7 +1246,7 @@ class OtaWindow : public ui::Window {
 public:
     OtaWindow()
     {
-        config.title = "OTA UPDATE"; config.bgColor = COL_CARD; config.borderColor = COL_BORDER;
+        config.title = "OTA 更新"; config.bgColor = COL_CARD; config.borderColor = COL_BORDER;
         config.titleColor = COL_TITLE; config.closeBtn = true;
         config.kfClosed = {0, 0, 200, 140, 0}; config.kfOpened = {0, 0, 820, 480, 255};
     }
@@ -1253,23 +1254,23 @@ public:
     {
         lv_obj_t* root = _window->get();
         _cur = std::make_unique<Label>(root);
-        _cur->align(LV_ALIGN_TOP_LEFT, 30, 60); _cur->setTextFont(&lv_font_montserrat_24);
+        _cur->align(LV_ALIGN_TOP_LEFT, 30, 60); _cur->setTextFont(&lv_font_zh_24);
         _cur->setTextColor(lv_color_hex(COL_LABEL));
-        _cur->setText(std::string("Current: v") + LOADOUT_VERSION);
+        _cur->setText(std::string("当前版本: v") + LOADOUT_VERSION);
 
         _net = std::make_unique<Label>(root);
-        _net->align(LV_ALIGN_TOP_LEFT, 30, 96); _net->setTextFont(&lv_font_montserrat_20);
+        _net->align(LV_ALIGN_TOP_LEFT, 30, 96); _net->setTextFont(&lv_font_zh_20);
         _net->setTextColor(lv_color_hex(0x7a8a82)); _net->setText("...");
 
         _info = std::make_unique<Label>(root);
-        _info->align(LV_ALIGN_CENTER, 0, -10); _info->setTextFont(&lv_font_montserrat_24);
-        _info->setTextColor(lv_color_hex(COL_ACCENT)); _info->setText("Tap CHECK to look for updates");
+        _info->align(LV_ALIGN_CENTER, 0, -10); _info->setTextFont(&lv_font_zh_24);
+        _info->setTextColor(lv_color_hex(COL_ACCENT)); _info->setText("点击[检查]查找更新");
         lv_obj_set_width(_info->get(), 740);
         lv_label_set_long_mode(_info->get(), LV_LABEL_LONG_WRAP);
         lv_obj_set_style_text_align(_info->get(), LV_TEXT_ALIGN_CENTER, 0);
 
-        _check = make_btn(root, LV_SYMBOL_REFRESH " CHECK", -150, 0x43d2ff, [this]{ GetHAL()->otaStartCheck(); });
-        _update = make_btn(root, LV_SYMBOL_DOWNLOAD " UPDATE", 150, 0x38ef7d, [this]{ GetHAL()->otaStartUpdate(); });
+        _check = make_btn(root, LV_SYMBOL_REFRESH " 检查", -150, 0x43d2ff, [this]{ GetHAL()->otaStartCheck(); });
+        _update = make_btn(root, LV_SYMBOL_DOWNLOAD " 更新", 150, 0x38ef7d, [this]{ GetHAL()->otaStartUpdate(); });
         lv_obj_add_flag(_updateBtn, LV_OBJ_FLAG_HIDDEN);  // oculto hasta que haya update
     }
     void onUpdate() override
@@ -1286,17 +1287,17 @@ public:
         bool showUpdate = false;
         std::string txt;
         switch (st) {
-            case 1: txt = "Checking..."; break;
+            case 1: txt = "检查中..."; break;
             case 2: {
                 bool newer = !latest.empty() && latest != std::string(LOADOUT_VERSION);
-                txt = (newer ? "Update available: v" + latest : "Up to date (v" + latest + ")");
+                txt = (newer ? "有可用更新: v" + latest : "已是最新 (v" + latest + ")");
                 if (!msg.empty()) txt += "\n" + msg;
                 showUpdate = newer;
                 break;
             }
-            case 3: txt = "Updating...\n" + msg; break;
-            case 4: txt = msg.empty() ? "Error" : msg; break;
-            default: txt = "Tap CHECK to look for updates"; break;
+            case 3: txt = "更新中...\n" + msg; break;
+            case 4: txt = msg.empty() ? "错误" : msg; break;
+            default: txt = "点击[检查]查找更新"; break;
         }
         if (_info) _info->setText(txt.c_str());
         if (_updateBtn) {
@@ -1315,7 +1316,7 @@ private:
         b->setRadius(8); b->setBgColor(lv_color_hex(0x16241d)); b->setBorderWidth(1);
         b->setBorderColor(lv_color_hex(0x2a3a32));
         auto l = std::make_unique<Label>(b->get());
-        l->align(LV_ALIGN_CENTER, 0, 0); l->setTextFont(&lv_font_montserrat_24);
+        l->align(LV_ALIGN_CENTER, 0, 0); l->setTextFont(&lv_font_zh_24);
         l->setTextColor(lv_color_hex(col)); l->setText(t);
         b->onClick().connect(cb);
         if (dx < 0) { _cl = std::move(l); } else { _ul = std::move(l); _updateBtn = b->get(); }
@@ -1331,7 +1332,7 @@ class ChatWindow : public ui::Window {
 public:
     ChatWindow()
     {
-        config.title = "ASK AI"; config.bgColor = COL_CARD; config.borderColor = COL_BORDER;
+        config.title = "问 AI"; config.bgColor = COL_CARD; config.borderColor = COL_BORDER;
         config.titleColor = COL_TITLE; config.closeBtn = true;
         config.kfClosed = {0, 0, 200, 140, 0}; config.kfOpened = {0, 0, 1080, 660, 255};
     }
@@ -1349,9 +1350,9 @@ public:
         // Input
         _ta = lv_textarea_create(root);
         lv_textarea_set_one_line(_ta, true);
-        lv_textarea_set_placeholder_text(_ta, "Ask something...");
+        lv_textarea_set_placeholder_text(_ta, "输入问题...");
         lv_obj_set_size(_ta, 840, 56); lv_obj_align(_ta, LV_ALIGN_BOTTOM_LEFT, 24, -18);
-        lv_obj_set_style_text_font(_ta, &lv_font_montserrat_24, 0);
+        lv_obj_set_style_text_font(_ta, &lv_font_zh_24, 0);
         lv_obj_set_style_border_color(_ta, lv_color_hex(COL_ACCENT), 0);
         lv_obj_add_event_cb(_ta, ready_cb, LV_EVENT_READY, this);
         // Send
@@ -1360,11 +1361,11 @@ public:
         _send->setRadius(8); _send->setBgColor(lv_color_hex(0x16382b)); _send->setBorderWidth(1);
         _send->setBorderColor(lv_color_hex(COL_ACCENT));
         _sendLab = std::make_unique<Label>(_send->get());
-        _sendLab->align(LV_ALIGN_CENTER, 0, 0); _sendLab->setTextFont(&lv_font_montserrat_24);
-        _sendLab->setTextColor(lv_color_hex(COL_ACCENT)); _sendLab->setText(LV_SYMBOL_RIGHT " SEND");
+        _sendLab->align(LV_ALIGN_CENTER, 0, 0); _sendLab->setTextFont(&lv_font_zh_24);
+        _sendLab->setTextColor(lv_color_hex(COL_ACCENT)); _sendLab->setText(LV_SYMBOL_RIGHT " 发送");
         _send->onClick().connect([this] { _pendingSend = true; });
 
-        addBubble("Configure ai_url/ai_key/ai_model in /sd/loadout.conf, connect home WiFi, and ask.", false);
+        addBubble("在 /sd/loadout.conf 中配置 ai_url/ai_key/ai_model, 连接家庭 Wi-Fi, 然后提问.", false);
 
         // Teclado -> textarea (modo edicion)
         _grp = lv_group_create();
@@ -1391,7 +1392,7 @@ public:
         }
         if (_busy) {
             int st = GetHAL()->chatState();
-            if (st == 1) { if (_pendBubble) lv_label_set_text(_pendBubble, "thinking..."); }
+            if (st == 1) { if (_pendBubble) lv_label_set_text(_pendBubble, "思考中..."); }
             else if (st == 2 || st == 3) {
                 std::string r = GetHAL()->chatReply();
                 if (_pendBubble) lv_label_set_text(_pendBubble, (st == 3 ? std::string(LV_SYMBOL_WARNING "  ") + r : r).c_str());
@@ -1420,7 +1421,7 @@ private:
         lv_obj_set_style_pad_all(b->get(), 10, 0);
         if (user) lv_obj_set_style_align(b->get(), LV_ALIGN_TOP_RIGHT, 0);
         auto l = std::make_unique<Label>(b->get());
-        l->setTextFont(&lv_font_montserrat_24);
+        l->setTextFont(&lv_font_zh_24);
         l->setTextColor(lv_color_hex(user ? COL_VALUE : COL_LABEL));
         lv_obj_set_width(l->get(), LV_PCT(100));
         lv_label_set_long_mode(l->get(), LV_LABEL_LONG_WRAP);
@@ -1453,7 +1454,7 @@ class MusicWindow : public ui::Window {
 public:
     MusicWindow()
     {
-        config.title = "MUSIC"; config.bgColor = COL_CARD; config.borderColor = COL_BORDER;
+        config.title = "音乐"; config.bgColor = COL_CARD; config.borderColor = COL_BORDER;
         config.titleColor = COL_TITLE; config.closeBtn = true;
         config.kfClosed = {0, 0, 200, 140, 0}; config.kfOpened = {0, 0, 1040, 600, 255};
     }
@@ -1473,8 +1474,8 @@ public:
             lv_obj_set_style_border_width(_bars[i], 0, 0); lv_obj_set_style_radius(_bars[i], 2, 0);
         }
         _now = std::make_unique<Label>(root);
-        _now->align(LV_ALIGN_TOP_MID, 0, 156); _now->setTextFont(&lv_font_montserrat_24);
-        _now->setTextColor(lv_color_hex(COL_ACCENT)); _now->setText("-- stopped --");
+        _now->align(LV_ALIGN_TOP_MID, 0, 156); _now->setTextFont(&lv_font_zh_24);
+        _now->setTextColor(lv_color_hex(COL_ACCENT)); _now->setText("-- 已停止 --");
         // Playlist
         _list = std::make_unique<Container>(root);
         _list->align(LV_ALIGN_TOP_MID, 0, 190); _list->setSize(980, 280);
@@ -1485,9 +1486,9 @@ public:
         lv_obj_set_scrollbar_mode(_list->get(), LV_SCROLLBAR_MODE_AUTO);
         // Controles
         int bx = 200; const int step = 140;
-        addBtn(root, LV_SYMBOL_PREV " Prev", bx, [this]{ playRel(-1); }); bx += step;
-        _playLbl = addBtn(root, LV_SYMBOL_PLAY " Play", bx, [this]{ togglePlay(); }); bx += step;
-        addBtn(root, LV_SYMBOL_NEXT " Next", bx, [this]{ playRel(1); }); bx += step;
+        addBtn(root, LV_SYMBOL_PREV " 上一首", bx, [this]{ playRel(-1); }); bx += step;
+        _playLbl = addBtn(root, LV_SYMBOL_PLAY " 播放", bx, [this]{ togglePlay(); }); bx += step;
+        addBtn(root, LV_SYMBOL_NEXT " 下一首", bx, [this]{ playRel(1); }); bx += step;
         _dirty = true;
     }
     void onUpdate() override
@@ -1502,8 +1503,8 @@ public:
         _wasPlaying = playing;
         // Now playing + boton
         if (_now) _now->setText(playing ? (std::string(LV_SYMBOL_AUDIO "  ") + GetHAL()->musicNowPlaying())
-                                        : "-- stopped --");
-        if (_playLbl) _playLbl->setText(playing ? LV_SYMBOL_STOP " Stop" : LV_SYMBOL_PLAY " Play");
+                                        : "-- 已停止 --");
+        if (_playLbl) _playLbl->setText(playing ? LV_SYMBOL_STOP " 停止" : LV_SYMBOL_PLAY " 播放");
         // Visualizador
         _tick++;
         for (int i = 0; i < NBARS; i++) {
@@ -1532,7 +1533,7 @@ private:
         b->setRadius(8); b->setBgColor(lv_color_hex(0x16241d)); b->setBorderWidth(1);
         b->setBorderColor(lv_color_hex(0x2a3a32));
         auto l = std::make_unique<Label>(b->get());
-        l->align(LV_ALIGN_CENTER, 0, 0); l->setTextFont(&lv_font_montserrat_20);
+        l->align(LV_ALIGN_CENTER, 0, 0); l->setTextFont(&lv_font_zh_20);
         l->setTextColor(lv_color_hex(COL_ACCENT)); l->setText(txt);
         b->onClick().connect(cb);
         Label* ret = l.get();
@@ -1548,7 +1549,7 @@ private:
         auto entries = GetHAL()->scanSdCard("/");
         for (auto& e : entries) if (!e.isDir && is_mp3(e.name)) _files.push_back(e.name);
         for (size_t i = 0; i < _files.size(); i++) addTrackRow(i);
-        if (_files.empty() && _now) _now->setText("No .mp3 on SD root");
+        if (_files.empty() && _now) _now->setText("SD 根目录无 .mp3");
         rebindGroup();
     }
     void addTrackRow(size_t idx)
@@ -1558,7 +1559,7 @@ private:
         row->setSize(LV_PCT(100), 40); row->setRadius(6); row->setBorderWidth(0);
         row->setBgColor(lv_color_hex(sel ? 0x1f4a3a : 0x0a120f));
         auto l = std::make_unique<Label>(row->get());
-        l->align(LV_ALIGN_LEFT_MID, 10, 0); l->setTextFont(&lv_font_montserrat_24);
+        l->align(LV_ALIGN_LEFT_MID, 10, 0); l->setTextFont(&lv_font_zh_24);
         l->setTextColor(lv_color_hex(0x38EF7D));
         l->setText(std::string(LV_SYMBOL_AUDIO "  ") + _files[idx]);
         int i = (int)idx;
@@ -1638,21 +1639,21 @@ class PowerInfoWindow : public ui::Window {
 public:
     PowerInfoWindow()
     {
-        config.title = "POWER MONITOR"; config.bgColor = COL_CARD; config.borderColor = COL_BORDER;
+        config.title = "电源监测"; config.bgColor = COL_CARD; config.borderColor = COL_BORDER;
         config.titleColor = COL_TITLE; config.closeBtn = true;
         config.kfClosed = {0, 0, 200, 140, 0}; config.kfOpened = {0, 0, 760, 440, 255};
     }
     void onOpen() override
     {
         _v = std::make_unique<Label>(_window->get());
-        _v->align(LV_ALIGN_CENTER, 0, -60); _v->setTextFont(&lv_font_montserrat_44);
+        _v->align(LV_ALIGN_CENTER, 0, -60); _v->setTextFont(&lv_font_zh_44);
         _v->setTextColor(lv_color_hex(COL_ACCENT)); _v->setText("-- V");
         _a = std::make_unique<Label>(_window->get());
-        _a->align(LV_ALIGN_CENTER, 0, 0); _a->setTextFont(&lv_font_montserrat_44);
+        _a->align(LV_ALIGN_CENTER, 0, 0); _a->setTextFont(&lv_font_zh_44);
         _a->setTextColor(lv_color_hex(COL_VALUE)); _a->setText("-- A");
         _b = std::make_unique<Label>(_window->get());
-        _b->align(LV_ALIGN_CENTER, 0, 64); _b->setTextFont(&lv_font_montserrat_28);
-        _b->setTextColor(lv_color_hex(COL_LABEL)); _b->setText("battery -- %");
+        _b->align(LV_ALIGN_CENTER, 0, 64); _b->setTextFont(&lv_font_zh_28);
+        _b->setTextColor(lv_color_hex(COL_LABEL)); _b->setText("电量 -- %");
     }
     void onUpdate() override
     {
@@ -1678,7 +1679,7 @@ class ToolsWindow : public ui::Window {
 public:
     ToolsWindow()
     {
-        config.title = "TOOLS"; config.bgColor = COL_CARD; config.borderColor = COL_BORDER;
+        config.title = "工具箱"; config.bgColor = COL_CARD; config.borderColor = COL_BORDER;
         config.titleColor = COL_TITLE; config.closeBtn = true;
         config.kfClosed = {0, 0, 200, 140, 0}; config.kfOpened = {0, 0, 820, 520, 255};
     }
@@ -1687,12 +1688,12 @@ public:
         lv_obj_t* root = _window->get();
         struct Item { const char* icon; const char* name; int id; uint32_t col; };
         static const Item items[] = {
-            {FA_IMU,       "IMU / MOTION", G_IMU,       0x38ef7d},
+            {FA_IMU,       "IMU / 运动", G_IMU,       0x38ef7d},
             {FA_GPIO,      "GPIO / IO",    G_GPIO,      0xfdbe1a},
-            {FA_I2C,       "I2C SCAN",     G_I2C,       0x43d2ff},
-            {FA_UART,      "UART MONITOR", G_UART,      0xc0c8c4},
-            {FA_POWERINFO, "POWER (V/A)",  G_POWERINFO, 0xff8a80},
-            {FA_CAMERA,    "SCREEN REC",   TOOL_SCREENREC, 0xff5f57},
+            {FA_I2C,       "I2C 扫描",     G_I2C,       0x43d2ff},
+            {FA_UART,      "UART 监视器", G_UART,      0xc0c8c4},
+            {FA_POWERINFO, "电源 (V/A)",  G_POWERINFO, 0xff8a80},
+            {FA_CAMERA,    "录屏",   TOOL_SCREENREC, 0xff5f57},
         };
         _grp = lv_group_create();
         lv_group_set_wrap(_grp, true);
@@ -1708,7 +1709,7 @@ public:
             ic->setTextColor(lv_color_hex(it.col)); ic->setText(it.icon);
             lv_obj_clear_flag(ic->get(), LV_OBJ_FLAG_CLICKABLE);
             auto nm = std::make_unique<Label>(card->get());
-            nm->align(LV_ALIGN_LEFT_MID, 64, 0); nm->setTextFont(&lv_font_montserrat_24);
+            nm->align(LV_ALIGN_LEFT_MID, 64, 0); nm->setTextFont(&lv_font_zh_24);
             nm->setTextColor(lv_color_hex(COL_LABEL)); nm->setText(it.name);
             lv_obj_clear_flag(nm->get(), LV_OBJ_FLAG_CLICKABLE);
             int id = it.id;
@@ -1793,7 +1794,7 @@ static lv_obj_t* make_grid_tile(lv_obj_t* parent, int gi)
     lv_obj_t* name = lv_label_create(card);
     lv_label_set_text(name, GRID[gi].name);
     lv_obj_set_style_text_color(name, lv_color_hex(COL_LABEL), 0);
-    lv_obj_set_style_text_font(name, &lv_font_montserrat_20, 0);
+    lv_obj_set_style_text_font(name, &lv_font_zh_20, 0);
     lv_obj_set_style_pad_top(name, 10, 0);
 
     lv_obj_add_event_cb(card, tile_click_cb, LV_EVENT_CLICKED, (void*)(intptr_t)gi);
@@ -1824,7 +1825,7 @@ static lv_obj_t* status_item(lv_obj_t* bar, const char* init)
     lv_obj_t* l = lv_label_create(bar);
     lv_label_set_text(l, init);
     lv_obj_set_style_text_color(l, lv_color_hex(COL_LABEL), 0);
-    lv_obj_set_style_text_font(l, &lv_font_montserrat_20, 0);
+    lv_obj_set_style_text_font(l, &lv_font_zh_20, 0);
     return l;
 }
 
@@ -1877,6 +1878,9 @@ void LauncherView::buildHome()
 {
     lv_obj_t* scr = lv_screen_active();
     lv_obj_remove_flag(scr, LV_OBJ_FLAG_SCROLLABLE);
+    // zh-CN: widgets without an explicit font inherit the CJK font (default was montserrat_22)
+    lv_obj_set_style_text_font(scr, &lv_font_zh_22, 0);
+    lv_obj_set_style_text_font(lv_layer_top(), &lv_font_zh_22, 0);
     lv_obj_set_style_bg_color(scr, lv_color_hex(COL_BG), 0);
     lv_obj_set_style_bg_opa(scr, LV_OPA_COVER, 0);
 
@@ -1922,14 +1926,14 @@ void LauncherView::buildHome()
     lv_obj_t* title = lv_label_create(scr);
     lv_label_set_text(title, "// LOADOUT");
     lv_obj_set_style_text_color(title, lv_color_hex(COL_TITLE), 0);
-    lv_obj_set_style_text_font(title, &lv_font_montserrat_28, 0);
+    lv_obj_set_style_text_font(title, &lv_font_zh_28, 0);
     lv_obj_align(title, LV_ALIGN_TOP_LEFT, 24, 18);
 
     // Banner "Keyboard connected" (oculto por defecto)
     _kb_banner = lv_label_create(scr);
-    lv_label_set_text(_kb_banner, LV_SYMBOL_KEYBOARD "  Keyboard connected");
+    lv_label_set_text(_kb_banner, LV_SYMBOL_KEYBOARD "  键盘已连接");
     lv_obj_set_style_text_color(_kb_banner, lv_color_hex(COL_ACCENT), 0);
-    lv_obj_set_style_text_font(_kb_banner, &lv_font_montserrat_24, 0);
+    lv_obj_set_style_text_font(_kb_banner, &lv_font_zh_24, 0);
     lv_obj_set_style_bg_color(_kb_banner, lv_color_hex(0x123026), 0);
     lv_obj_set_style_bg_opa(_kb_banner, LV_OPA_COVER, 0);
     lv_obj_set_style_pad_all(_kb_banner, 10, 0);
@@ -1986,12 +1990,12 @@ void LauncherView::buildHome()
     // Reloj grande + fecha (equilibra el espacio inferior, look tecnico).
     s_bigclock = lv_label_create(scr);
     lv_label_set_text(s_bigclock, "00:00");
-    lv_obj_set_style_text_font(s_bigclock, &lv_font_montserrat_44, 0);
+    lv_obj_set_style_text_font(s_bigclock, &lv_font_zh_44, 0);
     lv_obj_set_style_text_color(s_bigclock, lv_color_hex(COL_TITLE), 0);
     lv_obj_align(s_bigclock, LV_ALIGN_BOTTOM_LEFT, 44, -72);
     s_bigdate = lv_label_create(scr);
     lv_label_set_text(s_bigdate, "");
-    lv_obj_set_style_text_font(s_bigdate, &lv_font_montserrat_24, 0);
+    lv_obj_set_style_text_font(s_bigdate, &lv_font_zh_24, 0);
     lv_obj_set_style_text_color(s_bigdate, lv_color_hex(0x7a8a82), 0);
     lv_obj_align(s_bigdate, LV_ALIGN_BOTTOM_LEFT, 46, -36);
 
@@ -2036,20 +2040,20 @@ void LauncherView::showLock()
     lv_obj_t* title = lv_label_create(_lock);
     lv_label_set_text(title, "// LOADOUT");
     lv_obj_set_style_text_color(title, lv_color_hex(COL_TITLE), 0);
-    lv_obj_set_style_text_font(title, &lv_font_montserrat_28, 0);
+    lv_obj_set_style_text_font(title, &lv_font_zh_28, 0);
     lv_obj_align(title, LV_ALIGN_TOP_MID, 0, 70);
 
     lv_obj_t* lk = lv_label_create(_lock);
-    lv_label_set_text(lk, LV_SYMBOL_KEYBOARD "  LOCKED");
+    lv_label_set_text(lk, LV_SYMBOL_KEYBOARD "  已锁定");
     lv_obj_set_style_text_color(lk, lv_color_hex(COL_ACCENT), 0);
-    lv_obj_set_style_text_font(lk, &lv_font_montserrat_24, 0);
+    lv_obj_set_style_text_font(lk, &lv_font_zh_24, 0);
     lv_obj_align(lk, LV_ALIGN_TOP_MID, 0, 116);
 
     // display enmascarado del PIN tecleado
     _pin_disp = lv_label_create(_lock);
     lv_label_set_text(_pin_disp, "____");
     lv_obj_set_style_text_color(_pin_disp, lv_color_hex(COL_VALUE), 0);
-    lv_obj_set_style_text_font(_pin_disp, &lv_font_montserrat_44, 0);
+    lv_obj_set_style_text_font(_pin_disp, &lv_font_zh_44, 0);
     lv_obj_set_style_text_letter_space(_pin_disp, 10, 0);
     lv_obj_align(_pin_disp, LV_ALIGN_TOP_MID, 0, 170);
 
@@ -2082,7 +2086,7 @@ void LauncherView::showLock()
         lv_obj_add_event_cb(b, lock_btn_cb, LV_EVENT_CLICKED, this);
         lv_obj_t* l = lv_label_create(b);
         lv_label_set_text(l, KEYS[i]);
-        lv_obj_set_style_text_font(l, &lv_font_montserrat_28, 0);
+        lv_obj_set_style_text_font(l, &lv_font_zh_28, 0);
         lv_obj_set_style_text_color(l, lv_color_hex(CODE[i] == '\n' ? COL_ACCENT : COL_VALUE), 0);
         lv_obj_center(l);
         if (CODE[i] == '\n') okBtn = b;
@@ -2112,7 +2116,7 @@ void LauncherView::pinKey(char c)
             return;
         }
         _pin_entry.clear();
-        lv_label_set_text(_pin_disp, "WRONG");
+        lv_label_set_text(_pin_disp, "PIN 错误");
         lv_obj_set_style_text_color(_pin_disp, lv_color_hex(0xff6b6b), 0);
         return;
     } else if (c >= '0' && c <= '9') {
@@ -2204,8 +2208,8 @@ void LauncherView::open_tile(int index)
     else if (index == A_TOOLS)    _window = std::make_unique<ToolsWindow>();
     else if (index == G_POWERINFO)_window = std::make_unique<PowerInfoWindow>();
     else {
-        const char* nm = (index >= 0 && index < G_COUNT) ? GRID[index].name : "Unknown";
-        _window = std::make_unique<InfoWindow>(nm, "Coming soon");
+        const char* nm = (index >= 0 && index < G_COUNT) ? GRID[index].name : "未知";
+        _window = std::make_unique<InfoWindow>(nm, "即将推出");
     }
     _window->init(lv_screen_active());
     _window->open();
@@ -2233,7 +2237,7 @@ void LauncherView::toggleScreenRec()
         lv_obj_set_style_radius(_rec_dot, 22, 0);
         lv_obj_clear_flag(_rec_dot, LV_OBJ_FLAG_SCROLLABLE);
         lv_obj_t* l = lv_label_create(_rec_dot);
-        lv_label_set_text(l, LV_SYMBOL_VIDEO "  REC");
+        lv_label_set_text(l, LV_SYMBOL_VIDEO "  录制中");
         lv_obj_center(l);
         lv_obj_set_style_text_color(l, lv_color_hex(0xff5f57), 0);
         lv_obj_add_event_cb(_rec_dot, [](lv_event_t*) { GetHAL()->screenRecToggle(); },
@@ -2279,8 +2283,8 @@ void LauncherView::update()
     bool kb = GetHAL()->isKeyboardConnected();
     if (kb != _kb_prev) {
         if (_kb_banner) {
-            lv_label_set_text(_kb_banner, kb ? LV_SYMBOL_KEYBOARD "  Keyboard connected"
-                                             : LV_SYMBOL_KEYBOARD "  Keyboard disconnected");
+            lv_label_set_text(_kb_banner, kb ? LV_SYMBOL_KEYBOARD "  键盘已连接"
+                                             : LV_SYMBOL_KEYBOARD "  键盘已断开");
             lv_obj_set_style_bg_color(_kb_banner, lv_color_hex(kb ? 0x123026 : 0x301a1a), 0);
             lv_obj_set_style_text_color(_kb_banner, lv_color_hex(kb ? COL_ACCENT : 0xff8a80), 0);
             lv_obj_clear_flag(_kb_banner, LV_OBJ_FLAG_HIDDEN);
@@ -2307,7 +2311,7 @@ void LauncherView::update()
         if (s_time) { snprintf(buf, sizeof(buf), "%02d:%02d", t.tm_hour, t.tm_min); lv_label_set_text(s_time, buf); }
         if (s_bigclock) { snprintf(buf, sizeof(buf), "%02d:%02d", t.tm_hour, t.tm_min); lv_label_set_text(s_bigclock, buf); }
         if (s_bigdate) {
-            static const char* wd[7] = {"SUN","MON","TUE","WED","THU","FRI","SAT"};
+            static const char* wd[7] = {"周日","周一","周二","周三","周四","周五","周六"};
             // Calcular el dia de la semana desde la fecha (Sakamoto), NO confiar
             // en tm_wday del RTC: los formularios no lo rellenan y salia SUN fijo.
             static const int sk[] = {0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4};

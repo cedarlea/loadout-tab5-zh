@@ -9,6 +9,7 @@
 #include <smooth_ui_toolkit.h>
 #include <smooth_lvgl.h>
 #include <apps/utils/audio/audio.h>
+#include "assets/lv_font_zh.h"  // zh-CN: CJK subset fonts, fallback -> montserrat
 
 using namespace ui;
 using namespace smooth_ui_toolkit;
@@ -35,7 +36,7 @@ void Window::init(lv_obj_t* parent)
         _title_label = std::make_unique<Label>(_window->get());
         _title_label->align(LV_ALIGN_TOP_MID, 0, 15);
         _title_label->setTextColor(lv_color_hex(config.titleColor));
-        _title_label->setTextFont(&lv_font_montserrat_18);
+        _title_label->setTextFont(&lv_font_zh_18);
         _title_label->setText(config.title);
         _title_label->removeFlag(LV_OBJ_FLAG_CLICKABLE);
     }

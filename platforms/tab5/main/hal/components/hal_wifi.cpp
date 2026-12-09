@@ -178,7 +178,7 @@ static esp_netif_t* create_wifi_remote_sta_netif()
 // Dashboard LOADOUT (gestion del Tab5 desde el navegador)
 esp_err_t dash_get_handler(httpd_req_t* req)
 {
-    const char* html = R"rawliteral(<!DOCTYPE html><html><head>
+    const char* html = R"rawliteral(<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>LOADOUT</title>
 <style>
 body{background:#070b0a;color:#cfeede;font-family:ui-monospace,monospace;margin:0;padding:22px}
@@ -195,33 +195,33 @@ li{padding:6px 0;color:#43d2ff;border-bottom:1px solid #15241d}
 #st{color:#fdbe1a;font-size:13px;min-height:16px}
 </style></head><body>
 <h1>// LOADOUT</h1>
-<div class=card><div class=lab>Power</div><span class=v id=batt>--</span>% &nbsp;&nbsp;<span id=va class=lab style="font-size:16px">--</span></div>
-<div class=card><div class=lab>LCD Brightness <span class=v id=brv style="font-size:20px">--</span></div>
+<div class=card><div class=lab>电源</div><span class=v id=batt>--</span>% &nbsp;&nbsp;<span id=va class=lab style="font-size:16px">--</span></div>
+<div class=card><div class=lab>LCD 亮度 <span class=v id=brv style="font-size:20px">--</span></div>
 <input type=range min=0 max=100 id=br oninput="set('bright',this.value)"></div>
-<div class=card><div class=lab>Speaker Volume <span class=v id=vov style="font-size:20px">--</span></div>
+<div class=card><div class=lab>扬声器音量 <span class=v id=vov style="font-size:20px">--</span></div>
 <input type=range min=0 max=100 id=vo oninput="set('vol',this.value)"></div>
-<div class=card><div class=lab>Firmwares on SD</div><ul id=fwl></ul>
-<input type=file id=fwf accept=".bin"><button onclick="up()">UPLOAD TO SD</button>
+<div class=card><div class=lab>SD 卡中的固件</div><ul id=fwl></ul>
+<input type=file id=fwf accept=".bin"><button onclick="up()">上传到 SD</button>
 <div id=st></div></div>
-<div class=card><div class=lab>AP password (LOADOUT, min 8 chars)</div>
-<input type=text id=pw placeholder="new AP password">
-<button onclick="savepw()">SAVE &amp; REBOOT</button></div>
-<div class=card><div class=lab>Home WiFi (internet, for OTA)</div>
-<input type=text id=ss placeholder="home SSID">
-<input type=text id=sp placeholder="home password">
-<button onclick="savesta()">CONNECT &amp; REBOOT</button></div>
-<div class=card><button class=danger onclick="if(confirm('Reboot Tab5?'))fetch('/api/reboot')">REBOOT</button></div>
+<div class=card><div class=lab>热点密码 (LOADOUT, 至少 8 个字符)</div>
+<input type=text id=pw placeholder="新热点密码">
+<button onclick="savepw()">保存并重启</button></div>
+<div class=card><div class=lab>家庭 Wi-Fi (上网, 用于 OTA)</div>
+<input type=text id=ss placeholder="家庭 Wi-Fi 名称 (SSID)">
+<input type=text id=sp placeholder="家庭 Wi-Fi 密码">
+<button onclick="savesta()">连接并重启</button></div>
+<div class=card><button class=danger onclick="if(confirm('确定重启 Tab5?'))fetch('/api/reboot')">重启</button></div>
 <script>
 function set(k,v){fetch('/api/set?'+k+'='+v)}
 async function fws(){try{let d=await(await fetch('/api/fw/list')).json();
-fwl.innerHTML=d.length?d.map(f=>'<li>'+f+'</li>').join(''):'<li style=color:#7a8a82>none</li>';}catch(e){}}
-function up(){let f=fwf.files[0];if(!f){st.textContent='Pick a .bin first';return;}
-st.textContent='Uploading '+f.name+' ...';
+fwl.innerHTML=d.length?d.map(f=>'<li>'+f+'</li>').join(''):'<li style=color:#7a8a82>无</li>';}catch(e){}}
+function up(){let f=fwf.files[0];if(!f){st.textContent='请先选择 .bin 文件';return;}
+st.textContent='正在上传 '+f.name+' ...';
 fetch('/api/fw/upload?name='+encodeURIComponent(f.name),{method:'POST',body:f})
-.then(r=>r.text()).then(t=>{st.textContent=t;fws();}).catch(e=>{st.textContent='Upload failed';});}
-function savepw(){let p=pw.value;if(p.length<8){st.textContent='Password too short';return;}
+.then(r=>r.text()).then(t=>{st.textContent=t;fws();}).catch(e=>{st.textContent='上传失败';});}
+function savepw(){let p=pw.value;if(p.length<8){st.textContent='密码太短 (至少 8 个字符)';return;}
 fetch('/api/wifi?pass='+encodeURIComponent(p)).then(r=>r.text()).then(t=>{st.textContent=t;});}
-function savesta(){if(!ss.value){st.textContent='Enter home SSID';return;}
+function savesta(){if(!ss.value){st.textContent='请输入家庭 Wi-Fi 名称';return;}
 fetch('/api/wifi?sta_ssid='+encodeURIComponent(ss.value)+'&sta_pass='+encodeURIComponent(sp.value))
 .then(r=>r.text()).then(t=>{st.textContent=t;});}
 async function poll(){try{let d=await(await fetch('/api/status')).json();
@@ -231,7 +231,7 @@ if(document.activeElement!=br)br.value=d.bright;
 if(document.activeElement!=vo)vo.value=d.vol;}catch(e){}}
 setInterval(poll,1500);poll();fws();
 </script></body></html>)rawliteral";
-    httpd_resp_set_type(req, "text/html");
+    httpd_resp_set_type(req, "text/html; charset=utf-8");
     httpd_resp_send(req, html, HTTPD_RESP_USE_STRLEN);
     return ESP_OK;
 }
@@ -308,21 +308,21 @@ esp_err_t fw_upload_handler(httpd_req_t* req)
     char q[160], name[96] = {0};
     if (httpd_req_get_url_query_str(req, q, sizeof(q)) != ESP_OK ||
         httpd_query_key_value(q, "name", name, sizeof(name)) != ESP_OK || name[0] == 0) {
-        httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "missing name");
+        httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "缺少名称");
         return ESP_FAIL;
     }
     // Saneado basico: sin separadores de ruta.
     for (char* p = name; *p; p++) if (*p == '/' || *p == '\\') *p = '_';
 
     if (bsp_sdcard_init((char*)"/sd", 5) != ESP_OK) {
-        httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "no SD");
+        httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "无 SD");
         return ESP_FAIL;
     }
     std::string path = std::string("/sd/") + name;
     FILE* f = fopen(path.c_str(), "wb");
     if (!f) {
         bsp_sdcard_deinit((char*)"/sd");
-        httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "open failed");
+        httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "打开失败");
         return ESP_FAIL;
     }
     char buf[2048];
@@ -336,8 +336,8 @@ esp_err_t fw_upload_handler(httpd_req_t* req)
     }
     fclose(f);
     bsp_sdcard_deinit((char*)"/sd");
-    if (!ok) { httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "write failed"); return ESP_FAIL; }
-    std::string msg = std::string("Saved ") + name;
+    if (!ok) { httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "写入失败"); return ESP_FAIL; }
+    std::string msg = std::string("已保存 ") + name;
     httpd_resp_sendstr(req, msg.c_str());
     return ESP_OK;
 }
@@ -348,7 +348,7 @@ esp_err_t wifi_set_handler(httpd_req_t* req)
 {
     char q[256], val[96];
     if (httpd_req_get_url_query_str(req, q, sizeof(q)) != ESP_OK) {
-        httpd_resp_sendstr(req, "missing params"); return ESP_OK;
+        httpd_resp_sendstr(req, "缺少参数"); return ESP_OK;
     }
     bool changed = false;
     if (httpd_query_key_value(q, "pass", val, sizeof(val)) == ESP_OK && val[0]) {
@@ -362,11 +362,11 @@ esp_err_t wifi_set_handler(httpd_req_t* req)
         GetHAL()->setSettingStr("sta_pass", val); changed = true;
     }
     if (changed) {
-        httpd_resp_sendstr(req, "Saved. Rebooting to apply ...");
+        httpd_resp_sendstr(req, "已保存. 重启以生效 ...");
         vTaskDelay(pdMS_TO_TICKS(500));
         esp_restart();
     } else {
-        httpd_resp_sendstr(req, "nothing to change");
+        httpd_resp_sendstr(req, "无变更");
     }
     return ESP_OK;
 }
@@ -506,26 +506,26 @@ void wifi_init_softap()
     if (conf.empty()) {
         char tmpl[1280];
         snprintf(tmpl, sizeof(tmpl),
-                 "# LOADOUT config - edita y reinicia\r\n"
-                 "# Password del AP LOADOUT (min 8 chars):\r\n"
+                 "# LOADOUT 配置 - 编辑后重启\r\n"
+                 "# LOADOUT 热点密码 (至少 8 字符):\r\n"
                  "wifi_pass=%s\r\n\r\n"
-                 "# Tu WiFi de casa (internet / OTA):\r\n"
+                 "# 家庭 Wi-Fi (上网 / OTA):\r\n"
                  "wifi_sta_ssid=%s\r\n"
                  "wifi_sta_pass=%s\r\n\r\n"
-                 "# Tema: 0=Default 1=Solarized Dark 2=Solarized Light 3=Amber Mono\r\n"
+                 "# 主题: 0=默认 1=Solarized 深色 2=Solarized 浅色 3=琥珀单色\r\n"
                  "theme=%d\r\n\r\n"
-                 "# Zona horaria (POSIX) para NTP. Espana: CET-1CEST,M3.5.0,M10.5.0/3\r\n"
+                 "# NTP 时区 (POSIX). 西班牙: CET-1CEST,M3.5.0,M10.5.0/3\r\n"
                  "tz=UTC0\r\n\r\n"
-                 "# OTA: URL del manifest latest.json de tu repo GitHub\r\n"
+                 "# OTA: GitHub 仓库中 latest.json 更新清单的 URL\r\n"
                  "# ota_url=https://github.com/USER/REPO/releases/latest/download/latest.json\r\n"
                  "ota_url=%s\r\n\r\n"
-                 "# Chatbot IA (endpoint OpenAI-compatible: DeepSeek/Qwen/OpenAI/Groq/Ollama)\r\n"
+                 "# AI 聊天 (OpenAI-compatible 端点: DeepSeek/Qwen/OpenAI/Groq/Ollama)\r\n"
                  "# ai_url=https://api.deepseek.com/chat/completions\r\n"
                  "# ai_key=sk-...\r\n"
                  "# ai_model=deepseek-chat\r\n"
                  "ai_url=\r\nai_key=\r\nai_model=deepseek-chat\r\n\r\n"
-                 "# PIN de bloqueo (4-8 digitos). Vacio o 'pin=clear' = sin bloqueo.\r\n"
-                 "# (recuperacion: si te bloqueas, pon pin=clear y reinicia)\r\n"
+                 "# 锁屏 PIN (4-8 位数字). 留空或 'pin=clear' = 不锁屏.\r\n"
+                 "# (恢复: 若被锁, 设 pin=clear 后重启)\r\n"
                  "pin=\r\n",
                  pass.c_str(), staSsid.c_str(), staPass.c_str(), theme, otaUrl.c_str());
         GetHAL()->writeTextFile("/sd/loadout.conf", tmpl);
@@ -626,28 +626,28 @@ static void ota_check_task(void*)
     s_ota_state = 1;
     std::string url = GetHAL()->getSettingStr("ota_url", "");
     if (url.empty()) {
-        snprintf(s_ota_msg, sizeof(s_ota_msg), "Set ota_url in /sd/loadout.conf");
+        snprintf(s_ota_msg, sizeof(s_ota_msg), "请在 /sd/loadout.conf 中设置 ota_url");
         s_ota_state = 4; vTaskDelete(NULL); return;
     }
     if (!s_sta_connected) {
-        snprintf(s_ota_msg, sizeof(s_ota_msg), "Connect home WiFi first");
+        snprintf(s_ota_msg, sizeof(s_ota_msg), "请先连接家庭 Wi-Fi");
         s_ota_state = 4; vTaskDelete(NULL); return;
     }
     std::string j = http_get(url);
     if (j.empty()) {
-        snprintf(s_ota_msg, sizeof(s_ota_msg), "Manifest fetch failed");
+        snprintf(s_ota_msg, sizeof(s_ota_msg), "更新清单获取失败");
         s_ota_state = 4; vTaskDelete(NULL); return;
     }
     std::string ver = json_str(j, "version");
     std::string durl = json_str(j, "url");
     std::string notes = json_str(j, "notes");
     if (ver.empty() || durl.empty()) {
-        snprintf(s_ota_msg, sizeof(s_ota_msg), "Bad manifest");
+        snprintf(s_ota_msg, sizeof(s_ota_msg), "更新清单无效");
         s_ota_state = 4; vTaskDelete(NULL); return;
     }
     strncpy(s_ota_latest, ver.c_str(), sizeof(s_ota_latest) - 1);
     s_ota_dl_url = durl;
-    snprintf(s_ota_msg, sizeof(s_ota_msg), "%s", notes.empty() ? "ready" : notes.c_str());
+    snprintf(s_ota_msg, sizeof(s_ota_msg), "%s", notes.empty() ? "就绪" : notes.c_str());
     s_ota_state = 2;
     vTaskDelete(NULL);
 }
@@ -655,7 +655,7 @@ static void ota_check_task(void*)
 static void ota_update_task(void*)
 {
     s_ota_state = 3;
-    snprintf(s_ota_msg, sizeof(s_ota_msg), "Connecting...");
+    snprintf(s_ota_msg, sizeof(s_ota_msg), "连接中...");
     esp_http_client_config_t http = {};
     http.url               = s_ota_dl_url.c_str();
     http.crt_bundle_attach = esp_crt_bundle_attach;
@@ -667,7 +667,7 @@ static void ota_update_task(void*)
     esp_https_ota_handle_t h = nullptr;
     esp_err_t e = esp_https_ota_begin(&cfg, &h);
     if (e != ESP_OK) {
-        snprintf(s_ota_msg, sizeof(s_ota_msg), "Connect failed: %s", esp_err_to_name(e));
+        snprintf(s_ota_msg, sizeof(s_ota_msg), "连接失败: %s", esp_err_to_name(e));
         s_ota_state = 4; vTaskDelete(NULL); return;
     }
     int total = esp_https_ota_get_image_size(h);
@@ -676,19 +676,19 @@ static void ota_update_task(void*)
         if (e != ESP_ERR_HTTPS_OTA_IN_PROGRESS) break;
         int read = esp_https_ota_get_image_len_read(h);
         int pct  = (total > 0) ? (read * 100 / total) : 0;
-        snprintf(s_ota_msg, sizeof(s_ota_msg), "Downloading & flashing... %d%%", pct);
+        snprintf(s_ota_msg, sizeof(s_ota_msg), "下载并刷入中... %d%%", pct);
     }
     if (e == ESP_OK && esp_https_ota_is_complete_data_received(h)) {
         e = esp_https_ota_finish(h);  // valida + set_boot_partition
         if (e == ESP_OK) {
-            snprintf(s_ota_msg, sizeof(s_ota_msg), "Done. Rebooting...");
+            snprintf(s_ota_msg, sizeof(s_ota_msg), "完成. 重启中...");
             vTaskDelay(pdMS_TO_TICKS(700));
             esp_restart();
         }
     } else {
         esp_https_ota_abort(h);
     }
-    snprintf(s_ota_msg, sizeof(s_ota_msg), "OTA failed: %s", esp_err_to_name(e));
+    snprintf(s_ota_msg, sizeof(s_ota_msg), "OTA 失败: %s", esp_err_to_name(e));
     s_ota_state = 4;
     vTaskDelete(NULL);
 }
@@ -785,10 +785,10 @@ static void chat_task(void*)
     std::string key   = GetHAL()->getSettingStr("ai_key", "");
     std::string model = GetHAL()->getSettingStr("ai_model", "deepseek-chat");
     if (url.empty() || key.empty()) {
-        s_chat_reply = "Set ai_url / ai_key in /sd/loadout.conf"; s_chat_state = 3; vTaskDelete(NULL); return;
+        s_chat_reply = "请在 /sd/loadout.conf 中设置 ai_url / ai_key"; s_chat_state = 3; vTaskDelete(NULL); return;
     }
     if (!s_sta_connected) {
-        s_chat_reply = "Connect home WiFi first (Settings)"; s_chat_state = 3; vTaskDelete(NULL); return;
+        s_chat_reply = "请先连接家庭 Wi-Fi (设置)"; s_chat_state = 3; vTaskDelete(NULL); return;
     }
     // Construir messages[] con todo el historial (memoria de conversacion).
     std::string msgs;
@@ -815,7 +815,7 @@ static void chat_task(void*)
     int status  = esp_http_client_get_status_code(c);
     esp_http_client_cleanup(c);
     if (e != ESP_OK) {
-        s_chat_reply = std::string("Network error: ") + esp_err_to_name(e); s_chat_state = 3;
+        s_chat_reply = std::string("网络错误: ") + esp_err_to_name(e); s_chat_state = 3;
         vTaskDelete(NULL); return;
     }
     std::string content = json_get_string(resp, "content");
@@ -851,9 +851,9 @@ bool HalEsp32::wifiStaConnected()
 
 std::string HalEsp32::wifiStaInfo()
 {
-    if (s_sta_ssid[0] == 0) return "not configured (edit /sd/loadout.conf)";
+    if (s_sta_ssid[0] == 0) return "未配置 (编辑 /sd/loadout.conf)";
     if (s_sta_connected) return std::string(s_sta_ssid) + "  " + s_sta_ip;
-    return std::string(s_sta_ssid) + "  (connecting...)";
+    return std::string(s_sta_ssid) + "  (连接中...)";
 }
 
 bool HalEsp32::wifi_init()

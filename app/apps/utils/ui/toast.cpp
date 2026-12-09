@@ -10,6 +10,7 @@
 #include <memory>
 #include <stdint.h>
 #include <queue>
+#include "assets/lv_font_zh.h"  // zh-CN: CJK subset fonts, fallback -> montserrat
 
 using namespace ui;
 using namespace smooth_ui_toolkit;
@@ -77,7 +78,7 @@ void Toast::init(lv_obj_t* parent)
     _toast->onClick().connect([&]() { close(); });
 
     _msg_label = std::make_unique<Label>(_toast->get());
-    _msg_label->setTextFont(&lv_font_montserrat_24);
+    _msg_label->setTextFont(&lv_font_zh_24);
     _msg_label->setText(config.msg);
     _msg_label->setTextColor(lv_color_hex(toast_color.msg));
     _msg_label->align(LV_ALIGN_CENTER, 0, 0);
